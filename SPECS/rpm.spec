@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}9%{?dist}
+Release: %{?snapver:0.%{snapver}.}16%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -48,6 +48,9 @@ Patch100: rpm-4.11.1-instprefix.patch
 Patch101: rpm-4.11.1-reloc-sanity-check.patch
 Patch102: rpm-4.11.1-caps-doublefree.patch
 Patch103: rpm-4.11.1-empty-lua-script.patch
+Patch104: rpm-4.11.1-headersort.patch
+Patch105: rpm-4.11.1-digests-max.patch
+Patch106: rpm-4.11.x-reset-fileactions.patch
 
 # Patches already in upstream but not in 4.11.x branch
 # Filter soname dependencies by name
@@ -67,6 +70,8 @@ Patch305: rpm-4.10.0-dwz-debuginfo.patch
 Patch306: rpm-4.10.0-minidebuginfo.patch
 # Fix CRC32 after dwz (#971119)
 Patch307: rpm-4.11.1-sepdebugcrcfix.patch
+# Fix minidebuginfo on ppc64 (#1052415)
+Patch308: rpm-4.11.x-minidebuginfo-ppc64.patch
 # Temporary Patch to provide support for updates
 Patch400: rpm-4.10.90-rpmlib-filesystem-check.patch
 
@@ -179,6 +184,11 @@ Requires: findutils sed grep gawk diffutils file patch >= 2.5
 Requires: unzip gzip bzip2 cpio xz tar
 Requires: pkgconfig >= 1:0.24
 Requires: /usr/bin/gdb-add-index
+# Technically rpmbuild doesn't require any external configuration, but
+# creating distro-compatible packages does. To make the common case
+# "just work" while allowing for alternatives, depend on a virtual
+# provide, typically coming from redhat-rpm-config.
+Requires: system-rpm-config
 Conflicts: ocaml-runtime < 3.11.1-7
 
 %description build
@@ -235,6 +245,9 @@ packages on a system.
 %patch101 -p1 -b .reloc-sanity-check
 %patch102 -p1 -b .caps-doublefree
 %patch103 -p1 -b .empty-lua-script
+%patch104 -p1 -b .headersort
+%patch105 -p1 -b .digests-max
+%patch106 -p1 -b .reset-fileactions
 
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
@@ -247,6 +260,7 @@ packages on a system.
 %patch305 -p1 -b .dwz-debuginfo
 %patch306 -p1 -b .minidebuginfo
 %patch307 -p1 -b .sepdebugcrcfix
+%patch308 -p1 -b .minidebuginfo-ppc64
 
 %patch400 -p1 -b .rpmlib-filesystem-check
 
@@ -475,6 +489,27 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Mon Mar 24 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-16
+- Fully reset file actions between rpmtsRun() calls (#1076552)
+
+* Wed Feb 19 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-15
+- Make room for SHA224 in digest bundles (#1066494)
+
+* Tue Feb 18 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-14
+- Fix incorrect header sort state on export bloating headers (#1061730)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 4.11.1-13
+- Mass rebuild 2014-01-24
+
+* Thu Jan 16 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-12
+- Make rpm-build depend on virtual system-rpm-config provide (#1048514)
+
+* Thu Jan 16 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-11
+- Fix minidebuginfo generation on ppc64 (#1052415)
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 4.11.1-10
+- Mass rebuild 2013-12-27
+
 * Mon Sep 30 2013 Florian Festi <ffesti@redhat.com> - 4.11.1-9
  - Fix byteorder for 64 bit tags on big endian machines (#1012946)
  - Better RPMSIGTAG_SIZE vs PMSIGTAG_LONGSIZE detection (#1012595)
