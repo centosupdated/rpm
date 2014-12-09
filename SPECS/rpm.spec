@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}16%{?dist}
+Release: %{?snapver:0.%{snapver}.}18%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -72,6 +72,10 @@ Patch306: rpm-4.10.0-minidebuginfo.patch
 Patch307: rpm-4.11.1-sepdebugcrcfix.patch
 # Fix minidebuginfo on ppc64 (#1052415)
 Patch308: rpm-4.11.x-minidebuginfo-ppc64.patch
+# Chmod 000 for files being unpacked
+Patch309: rpm-4.11.x-chmod.patch
+Patch310: rpm-4.11.x-CVE-2014-8118.patch
+
 # Temporary Patch to provide support for updates
 Patch400: rpm-4.10.90-rpmlib-filesystem-check.patch
 
@@ -261,6 +265,8 @@ packages on a system.
 %patch306 -p1 -b .minidebuginfo
 %patch307 -p1 -b .sepdebugcrcfix
 %patch308 -p1 -b .minidebuginfo-ppc64
+%patch309 -p1 -b .chmod
+%patch310 -p1 -b .namesize
 
 %patch400 -p1 -b .rpmlib-filesystem-check
 
@@ -489,6 +495,15 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Fri Nov 28 2014 Florian Festi <ffesti@redhat.com> - 4.11.1-18
+- Add check against malicious CPIO file name size (#1163060)
+- Fixes CVE-2014-8118
+
+* Thu Nov 13 2014 Florian Festi <ffesti@redhat.com> - 4.11.1-17
+- Fix race condidition where unchecked data is exposed in the file system
+  (#1163060)
+- Fixes CVE-2013-6435
+
 * Mon Mar 24 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-16
 - Fully reset file actions between rpmtsRun() calls (#1076552)
 
