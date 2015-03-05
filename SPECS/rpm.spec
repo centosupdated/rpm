@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}18%{?dist}
+Release: %{?snapver:0.%{snapver}.}25%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -51,8 +51,13 @@ Patch103: rpm-4.11.1-empty-lua-script.patch
 Patch104: rpm-4.11.1-headersort.patch
 Patch105: rpm-4.11.1-digests-max.patch
 Patch106: rpm-4.11.x-reset-fileactions.patch
+Patch107: rpm-4.11.1-ppc64le.patch
+Patch108: rpm-4.11.1-libtool-ppc64le.patch
+Patch109: rpm-4.11.1-python-bytecompile-path.patch
 
 # Patches already in upstream but not in 4.11.x branch
+Patch150: rpm-4.11.x-dirlink-verify.patch
+
 # Filter soname dependencies by name
 Patch200: rpm-4.11.x-filter-soname-deps.patch
 Patch201: rpm-4.11.x-do-not-filter-ld64.patch
@@ -252,6 +257,13 @@ packages on a system.
 %patch104 -p1 -b .headersort
 %patch105 -p1 -b .digests-max
 %patch106 -p1 -b .reset-fileactions
+%patch107 -p1 -b .ppc64le
+%ifarch ppc64le
+%patch108 -p2 -b .ppc64le
+%endif
+%patch109 -p1 -b .python-bytecompile-path
+
+%patch150 -p1 -b .dirlink-verify
 
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
@@ -495,14 +507,38 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
-* Fri Nov 28 2014 Florian Festi <ffesti@redhat.com> - 4.11.1-18
-- Add check against malicious CPIO file name size (#1163060)
+* Mon Jan 12 2015 Florian Festi <ffesti@redhat.com> - 4.11.1-25
+- Check for malicious CPIO file name size (#1163061)
 - Fixes CVE-2014-8118
 
-* Thu Nov 13 2014 Florian Festi <ffesti@redhat.com> - 4.11.1-17
+* Thu Nov 13 2014 Florian Festi <ffesti@redhat.com> - 4.11.1-24
 - Fix race condidition where unchecked data is exposed in the file system
-  (#1163060)
-- Fixes CVE-2013-6435
+  (#1163061)
+
+* Fri Oct 10 2014 Panu matilainen <pmatilai@redhat.com> - 4.11.1-23
+- Really fix brp-python-bytecompile (#1083052)
+
+* Mon Sep 29 2014 Panu matilainen <pmatilai@redhat.com> - 4.11.1-22
+- Actually apply the dirlink patch, doh.
+
+* Mon Sep 29 2014 Panu matilainen <pmatilai@redhat.com> - 4.11.1-21
+- Handle directory replaced with a symlink to one in verify (#1101861)
+
+* Thu Sep 25 2014 Panu matilainen <pmatilai@redhat.com> - 4.11.1-20
+- Byte-compile versioned python libdirs in non-root prefix too (#1083052)
+
+* Fri Apr 25 2014 Aldy Hernandez  <aldyh@redhat.com> - 4.11.1-19
+- Handle ppc64le in libtool.m4.
+
+* Fri Apr 25 2014 Aldy Hernandez  <aldyh@redhat.com> - 4.11.1-18
+- Import from rawhide:
+  * Wed Jan 15 2013 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-12
+  - include ppc64le in %%power64 macro (#1052930)
+
+* Fri Apr 25 2014 Aldy Hernandez  <aldyh@redhat.com> - 4.11.1-17
+- Import from rawhide:
+  * Tue Oct 01 2013 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-8
+  - add support for ppc64le architecture
 
 * Mon Mar 24 2014 Panu Matilainen <pmatilai@redhat.com> - 4.11.1-16
 - Fully reset file actions between rpmtsRun() calls (#1076552)
