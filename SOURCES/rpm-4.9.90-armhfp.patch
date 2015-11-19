@@ -13,12 +13,14 @@ diff -uNr rpm-4.9.0-orig//macros.in rpm-4.9.0/macros.in
 diff -uNr rpm-4.9.0-orig//rpmrc.in rpm-4.9.0/rpmrc.in
 --- rpm-4.9.0-orig//rpmrc.in	2011-08-05 12:23:04.000000000 -0500
 +++ rpm-4.9.0/rpmrc.in	2011-08-05 12:26:34.000000000 -0500
-@@ -66,6 +66,8 @@
+@@ -66,8 +66,10 @@
  optflags: armv5tejl -O2 -g -march=armv5te
  optflags: armv6l -O2 -g -march=armv6
  optflags: armv7l -O2 -g -march=armv7
 +optflags: armv7hl -O2 -g -march=armv7-a -mfloat-abi=hard -mfpu=vfpv3-d16
 +optflags: armv7hnl -O2 -g -march=armv7-a -mfloat-abi=hard -mfpu=neon
+ 
+ optflags: m68k -O2 -g -fomit-frame-pointer
  
  optflags: atarist -O2 -g -fomit-frame-pointer
  optflags: atariste -O2 -g -fomit-frame-pointer
@@ -31,21 +33,25 @@ diff -uNr rpm-4.9.0-orig//rpmrc.in rpm-4.9.0/rpmrc.in
  
  arch_canon:	m68kmint: m68kmint	13
  arch_canon:	atarist: m68kmint	13
-@@ -248,6 +252,8 @@
+@@ -248,8 +252,10 @@
  buildarchtranslate: armv5tejl: armv5tejl
  buildarchtranslate: armv6l: armv6l
  buildarchtranslate: armv7l: armv7l
 +buildarchtranslate: armv7hl: armv7hl
 +buildarchtranslate: armv7hnl: armv7hnl
  
+ buildarchtranslate: m68k: m68k
+ 
  buildarchtranslate: atarist: m68kmint
  buildarchtranslate: atariste: m68kmint
-@@ -336,6 +342,8 @@
+@@ -336,8 +342,10 @@
  arch_compat: armv4tl: armv4l
  arch_compat: armv4l: armv3l
  arch_compat: armv3l: noarch
 +arch_compat: armv7hnl: armv7hl
 +arch_compat: armv7hl: noarch
+ 
+ arch_compat: m68k: noarch
  
  arch_compat: atarist: m68kmint noarch
  arch_compat: atariste: m68kmint noarch

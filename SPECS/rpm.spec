@@ -5,13 +5,13 @@
 # run internal testsuite?
 %bcond_with check
 # disable plugins initially
-%bcond_with plugins
+%bcond_without plugins
 
 %{!?python_sitearch: %global python_sitearch %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib(1)")}
 
 %define rpmhome /usr/lib/rpm
 
-%define rpmver 4.11.1
+%define rpmver 4.11.3
 %define srcver %{rpmver}%{?snapver:-%{snapver}}
 
 %define bdbname libdb
@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}25%{?dist}
+Release: %{?snapver:0.%{snapver}.}17%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -31,6 +31,7 @@ Source1: db-%{bdbver}.tar.gz
 BuildRequires: libdb-devel
 %endif
 Source10: libsymlink.attr
+Source11: rpm
 
 # Fedora specspo is setup differently than what rpm expects, considering
 # this as Fedora-specific patch for now
@@ -44,25 +45,30 @@ Patch5: rpm-4.9.90-armhfp.patch
 Patch6: rpm-4.9.0-armhfp-logic.patch
 
 # Patches already in upstream
-Patch100: rpm-4.11.1-instprefix.patch
-Patch101: rpm-4.11.1-reloc-sanity-check.patch
-Patch102: rpm-4.11.1-caps-doublefree.patch
-Patch103: rpm-4.11.1-empty-lua-script.patch
-Patch104: rpm-4.11.1-headersort.patch
-Patch105: rpm-4.11.1-digests-max.patch
-Patch106: rpm-4.11.x-reset-fileactions.patch
-Patch107: rpm-4.11.1-ppc64le.patch
 Patch108: rpm-4.11.1-libtool-ppc64le.patch
-Patch109: rpm-4.11.1-python-bytecompile-path.patch
 
 # Patches already in upstream but not in 4.11.x branch
 Patch150: rpm-4.11.x-dirlink-verify.patch
+Patch151: rpm-4.11.x-defattr-permissions.patch
+Patch152: rpm-4.8.x-error-in-log.patch
+Patch153: rpm-4.11.x-setperms-setugids-mutual-exclusion.patch
+Patch154: rpm-4.8.0-ignore-multiline2.patch
+Patch155: rpm-4.11.x-deprecate-addsign.patch
+Patch156: rpm-4.11.x-Add-make_build-macro.patch
+Patch157: rpm-4.11.x-color-skipping.patch
+Patch158: rpm-4.11.x-fix-stripping-of-binaries.patch
+Patch159: rpm-4.11.x-fix-debuginfo-creation.patch
+Patch160: rpm-4.11.x-systemd-inhibit.patch
+Patch161: rpm-4.11.x-parametrized-macro-invocations.patch
+Patch162: rpm-4.11.x-broken-pipe.patch
+# Belongs to Patch 161
+Patch163: rpm-4.11.x-Handle-line-continuation.patch
+# Belongs to Patch 160
+Patch164: rpm-4.11.3-Initialize-plugins-based-on-DSO-discovery.patch
 
 # Filter soname dependencies by name
 Patch200: rpm-4.11.x-filter-soname-deps.patch
 Patch201: rpm-4.11.x-do-not-filter-ld64.patch
-Patch202: rpm-4.11.x-64-bit-big-endian.patch
-Patch203: rpm-4.11.x-RPMSIGTAG_LONGSIZE-detection.patch
 
 # These are not yet upstream
 Patch301: rpm-4.6.0-niagara.patch
@@ -83,6 +89,10 @@ Patch310: rpm-4.11.x-CVE-2014-8118.patch
 
 # Temporary Patch to provide support for updates
 Patch400: rpm-4.10.90-rpmlib-filesystem-check.patch
+# Disable plugins
+Patch401: rpm-4.11.3-disable-collection-plugins.patch
+# Remove EVR check
+Patch402: rpm-4.11.3-EVR-validity-check.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD 
@@ -129,8 +139,15 @@ BuildRequires: libacl-devel%{_isa}
 %if ! %{without xz}
 BuildRequires: xz-devel%{_isa} >= 4.999.8
 %endif
+%if %{with plugins}
+# Required for systemd-inhibit plugin
+BuildRequires: dbus-devel
+%endif
+
 # Only required by sepdebugcrcfix patch
 BuildRequires: binutils-devel
+# Also required as sepdebugcrcfix messes with all the make files
+BuildRequires: automake
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -244,31 +261,45 @@ Requires: crontabs logrotate rpm = %{version}-%{release}
 This package contains a cron job which creates daily logs of installed
 packages on a system.
 
+%if %{with plugins}
+%package plugin-systemd-inhibit
+Summary: Rpm plugin for systemd inhibit functionality
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-systemd-inhibit
+%{summary}
+%endif
+
+
 %prep
 %setup -q -n %{name}-%{srcver} %{?with_int_bdb:-a 1}
 %patch2 -p1 -b .fedora-specspo
 %patch3 -p1 -b .no-man-dirs
 %patch4 -p1 -b .use-gpg2
 
-%patch100 -p1 -b .instprefix
-%patch101 -p1 -b .reloc-sanity-check
-%patch102 -p1 -b .caps-doublefree
-%patch103 -p1 -b .empty-lua-script
-%patch104 -p1 -b .headersort
-%patch105 -p1 -b .digests-max
-%patch106 -p1 -b .reset-fileactions
-%patch107 -p1 -b .ppc64le
 %ifarch ppc64le
 %patch108 -p2 -b .ppc64le
 %endif
-%patch109 -p1 -b .python-bytecompile-path
 
 %patch150 -p1 -b .dirlink-verify
+%patch151 -p1 -b .defattr-permissions
+%patch152 -p1 -b .error-in-log
+%patch153 -p1 -b .setperms-setugids
+%patch154 -p1 -b .ignore-multiline2
+%patch155 -p1 -b .deprecate-addsign
+%patch156 -p1 -b .make-build
+%patch157 -p1 -b .skip-color
+%patch158 -p1 -b .strip-binaries
+%patch159 -p1 -b .debuginfo
+%patch160 -p1 -b .systemd-inihibit
+%patch161 -p1 -b .macro-expansion
+%patch162 -p1 -b .broken-pipe
+%patch163 -p1 -b .line-continuation
+%patch164 -p1 -b .plugin-detection
 
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
-%patch202 -p1 -b .64bit-big-endian
-%patch203 -p1 -b .RPMSIGTAG_LONGSIZE
 
 %patch301 -p1 -b .niagara
 %patch302 -p1 -b .geode
@@ -281,6 +312,8 @@ packages on a system.
 %patch310 -p1 -b .namesize
 
 %patch400 -p1 -b .rpmlib-filesystem-check
+%patch401 -p1 -b .disable-collection-plugins
+%patch402 -p1 -b .remove-EVR-check
 
 %patch5 -p1 -b .armhfp
 # this patch cant be applied on softfp builds
@@ -327,6 +360,9 @@ rm -rf $RPM_BUILD_ROOT
 
 make DESTDIR="$RPM_BUILD_ROOT" install
 
+# remove all plugins except systemd_inhibit
+rm -f ${RPM_BUILD_ROOT}%{_libdir}/rpm-plugins/{exec.so,sepolicy.so}
+
 # Save list of packages through cron
 mkdir -p ${RPM_BUILD_ROOT}%{_sysconfdir}/cron.daily
 install -m 755 scripts/rpm.daily ${RPM_BUILD_ROOT}%{_sysconfdir}/cron.daily/rpm
@@ -341,6 +377,8 @@ mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/rpm
 mkdir -p $RPM_BUILD_ROOT%{rpmhome}/macros.d
 
 install -m 644 %{SOURCE10} ${RPM_BUILD_ROOT}%{rpmhome}/fileattrs/libsymlink.attr
+mkdir -p ${RPM_BUILD_ROOT}%{_datadir}/bash-completion/completions
+install -m 644 %{SOURCE11} ${RPM_BUILD_ROOT}%{_datadir}/bash-completion/completions/rpm
 
 mkdir -p $RPM_BUILD_ROOT/var/lib/rpm
 for dbi in \
@@ -417,6 +455,8 @@ exit 0
 %{_mandir}/man8/rpmkeys.8*
 %{_mandir}/man8/rpm2cpio.8*
 
+%{_datadir}/bash-completion/completions/rpm
+
 # XXX this places translated manuals to wrong package wrt eg rpmbuild
 %lang(fr) %{_mandir}/fr/man[18]/*.[18]*
 %lang(ko) %{_mandir}/ko/man[18]/*.[18]*
@@ -444,8 +484,11 @@ exit 0
 %defattr(-,root,root)
 %{_libdir}/librpmio.so.*
 %{_libdir}/librpm.so.*
+
 %if %{with plugins}
+%files plugin-systemd-inhibit
 %{_libdir}/rpm-plugins
+%{_libdir}/rpm-plugins/systemd_inhibit.so
 %endif
 
 %files build-libs
@@ -507,6 +550,64 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Fri Sep 11 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-17
+- Detect plugins by DSO file name. Needed for #1160401
+
+* Thu Aug 20 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-16
+- Add fix for the fix for #1225118
+
+* Wed Aug 19 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-15
+- Remove incompatible check for multiple separators in version or release
+  (#1250538)
+
+* Wed Aug 19 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-14
+- Enable plugin system but disable collection plugins. Needed for
+  systemd-inhibit plugin (#1160401)
+- Move systemd-inhibit plugin into its own sub packge
+
+* Tue Jul 21 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-13
+- Don't show error message if log function fails because of broken pipe
+ (#1244687)
+
+* Wed Jul 08 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-12
+- Dont eat newlines on parametrized macro invocations (#1225118)
+
+* Tue Jul 07 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-11
+- Back port rpm-plugin-systemd-inhibit (#1160401)
+
+* Thu Jul 02 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-10
+- Fix stripping and debuginfo creation of binaries for changed file output.
+  (#1206312)
+
+* Tue Jun 30 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-9
+- Fix color skipping of multiple files with the same content (#1170119)
+
+* Mon Jun 29 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-8
+- Add %make_build macro for hiding parallel-build magic from specs (#1221357)
+
+* Fri Jun 26 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-7
+- Add deprecation warning to description of --addsign (#1165414)
+
+* Fri Jun 26 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-6
+- Add bash completion (#1183032)
+
+* Fri Jun 26 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-5
+- Fix producing bogus dependencies by perl.req (#1191121)
+
+* Thu Jun 25 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-4
+- Clearly state that --setperms and --setugids are mutually exclusive
+  (#1192000)
+
+* Thu Jun 25 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-3
+- If an error occurs during printing log message then print the error on stderr
+  (#1202753)
+
+* Thu Jun 25 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-2
+- File mode from %%defattr is applied to directories with warning (#1204674)
+
+* Fri Jun 19 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-1
+- Rebase to upstream release 4.11.3 (#1145970)
+
 * Mon Jan 12 2015 Florian Festi <ffesti@redhat.com> - 4.11.1-25
 - Check for malicious CPIO file name size (#1163061)
 - Fixes CVE-2014-8118
