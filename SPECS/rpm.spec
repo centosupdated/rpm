@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}17%{?dist}
+Release: %{?snapver:0.%{snapver}.}21%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -65,6 +65,18 @@ Patch162: rpm-4.11.x-broken-pipe.patch
 Patch163: rpm-4.11.x-Handle-line-continuation.patch
 # Belongs to Patch 160
 Patch164: rpm-4.11.3-Initialize-plugins-based-on-DSO-discovery.patch
+Patch166: rpm-4.11.x-move-rename.patch
+Patch167: rpm-4.11.x-bdb-warings.patch
+Patch168: rpm-4.14.x-Add-justdb-to-the-erase-man.patch
+Patch169: rpm-4.11.x-multitheaded_xz.patch
+Patch170: rpm-4.11.x-perl.req-1.patch
+Patch171: rpm-4.11.x-perl.req-2.patch
+Patch172: rpm-4.11.x-perl.req-3.patch
+Patch173: rpm-4.11.x-perl.req-4.patch
+Patch174: rpm-4.11.x-define-PY_SSIZE_T_CLEAN.patch
+Patch175: rpm-4.11.x-python-binding-test-case.patch
+Patch176: rpm-4.11.x-Add-noplugins.patch
+Patch177: rpm-4.11.x-no-longer-config.patch
 
 # Filter soname dependencies by name
 Patch200: rpm-4.11.x-filter-soname-deps.patch
@@ -86,6 +98,9 @@ Patch308: rpm-4.11.x-minidebuginfo-ppc64.patch
 # Chmod 000 for files being unpacked
 Patch309: rpm-4.11.x-chmod.patch
 Patch310: rpm-4.11.x-CVE-2014-8118.patch
+Patch311: rpm-4.11.3-update-config.guess.patch
+Patch312: rpm-4.11.x-man-systemd-inhibit.patch
+Patch313: rpm-4.11.x-quiet-signing.patch
 
 # Temporary Patch to provide support for updates
 Patch400: rpm-4.10.90-rpmlib-filesystem-check.patch
@@ -107,7 +122,7 @@ Requires: popt%{_isa} >= 1.10.2.1
 Requires: curl
 
 %if %{without int_bdb}
-BuildRequires: %{bdbname}-devel%{_isa}
+BuildRequires: %{bdbname}-devel
 %endif
 
 %if %{with check}
@@ -118,26 +133,26 @@ BuildRequires: fakechroot
 # is a bit special...
 BuildRequires: redhat-rpm-config
 BuildRequires: gawk
-BuildRequires: elfutils-devel%{_isa} >= 0.112
-BuildRequires: elfutils-libelf-devel%{_isa}
-BuildRequires: readline-devel%{_isa} zlib-devel%{_isa}
-BuildRequires: nss-devel%{_isa}
-BuildRequires: nss-softokn-freebl-devel%{_isa}
+BuildRequires: elfutils-devel >= 0.112
+BuildRequires: elfutils-libelf-devel
+BuildRequires: readline-devel zlib-devel
+BuildRequires: nss-devel
+BuildRequires: nss-softokn-freebl-devel
 # The popt version here just documents an older known-good version
-BuildRequires: popt-devel%{_isa} >= 1.10.2
-BuildRequires: file-devel%{_isa}
-BuildRequires: gettext-devel%{_isa}
-BuildRequires: libselinux-devel%{_isa}
+BuildRequires: popt-devel >= 1.10.2
+BuildRequires: file-devel
+BuildRequires: gettext-devel
+BuildRequires: libselinux-devel
 # XXX semanage is only used by sepolicy plugin but configure requires it...
-BuildRequires: libsemanage-devel%{_isa}
-BuildRequires: ncurses-devel%{_isa}
-BuildRequires: bzip2-devel%{_isa} >= 0.9.0c-2
-BuildRequires: python-devel%{_isa} >= 2.6
-BuildRequires: lua-devel%{_isa} >= 5.1
-BuildRequires: libcap-devel%{_isa}
-BuildRequires: libacl-devel%{_isa}
+BuildRequires: libsemanage-devel
+BuildRequires: ncurses-devel
+BuildRequires: bzip2-devel >= 0.9.0c-2
+BuildRequires: python-devel >= 2.6
+BuildRequires: lua-devel >= 5.1
+BuildRequires: libcap-devel
+BuildRequires: libacl-devel
 %if ! %{without xz}
-BuildRequires: xz-devel%{_isa} >= 4.999.8
+BuildRequires: xz-devel >= 4.999.8
 %endif
 %if %{with plugins}
 # Required for systemd-inhibit plugin
@@ -297,6 +312,19 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch162 -p1 -b .broken-pipe
 %patch163 -p1 -b .line-continuation
 %patch164 -p1 -b .plugin-detection
+%patch166 -p1 -b .move-rename
+%patch167 -p1 -b .bdb-warnings
+%patch168 -p1 -b .justdb-man
+%patch169 -p1 -b .mt_xz
+%patch170 -p1 -b .perl.req1
+%patch171 -p1 -b .perl.req2
+%patch172 -p1 -b .perl.req3
+%patch173 -p1 -b .perl.req4
+%patch174 -p1 -b .py_size
+%patch175 -p1 -b .py_size_test
+%patch176 -p1 -b .noplugins
+%patch177 -p1 -b .noconfig
+
 
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
@@ -310,6 +338,9 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch308 -p1 -b .minidebuginfo-ppc64
 %patch309 -p1 -b .chmod
 %patch310 -p1 -b .namesize
+%patch311 -p1 -b .config.guess
+%patch312 -p1 -b .man-inhibit
+%patch313 -p1 -b .quiet-sign
 
 %patch400 -p1 -b .rpmlib-filesystem-check
 %patch401 -p1 -b .disable-collection-plugins
@@ -451,6 +482,7 @@ exit 0
 %{_bindir}/rpmverify
 
 %{_mandir}/man8/rpm.8*
+%{_mandir}/man8/rpm-plugin-systemd-inhibit.8*
 %{_mandir}/man8/rpmdb.8*
 %{_mandir}/man8/rpmkeys.8*
 %{_mandir}/man8/rpm2cpio.8*
@@ -550,6 +582,32 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Tue Jul 26 2016 Florian Festi <ffesti@redhat.com> - 4.11.3-21
+- Fix --sign for rpmbuild with --quiet (#1293483)
+- Adjusted fix for --noplugins option (#1264031)
+
+* Thu Jul 14 2016 Florian Festi <ffesti@redhat.com> - 4.11.3-20
+- Removed broken fix for #1293483
+
+* Thu Apr 21 2016 Florian Festi <ffesti@redhat.com> - 4.11.3-18
+- Fixed failing upstream test 257 on big endian systems (#1264463)
+- Fixed problems with perl.req script (#1320214, #1275551)
+- Fixed race condition in rpm file deployment when updating an existing file
+  (#1320181)
+- Move bdb warnings from stdin to stdout (#1297793)
+- Add --justdb to the erase section of the man page, too (#1310561)
+- Backport support for multi threaded xz compression (#1278924)
+- Update config.guess (#1291377)
+- Add --noplugins option (#1264031)
+- Overwrite a file if it is not marked as config any more (#1290463)
+- Add man page for systemd-inhibit plugin (#1265578)
+
+* Tue Dec 01 2015 Pavol Babincak <pbabinca@redhat.com> - 4.11.3-17.2
+- Remove one more %%{_isa} from BuildRequires (#1286805)
+
+* Tue Dec 01 2015 Pavol Babincak <pbabinca@redhat.com> - 4.11.3-17.1
+- Remove %%{_isa} from BuildRequires (#1286805)
+
 * Fri Sep 11 2015 Florian Festi <ffesti@redhat.com> - 4.11.3-17
 - Detect plugins by DSO file name. Needed for #1160401
 
