@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.2
 #global snapver rc2
-%global rel 9
+%global rel 10
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -77,6 +77,7 @@ Patch101: rpm-4.14.2-RPMTAG_MODULARITYLABEL.patch
 Patch102: 0001-Document-noverify-in-the-man-page-RhBug-1646458.patch
 Patch103: 0001-Handle-unsupported-digests-the-same-as-disabled-ones.patch
 Patch104: 0001-Mark-elements-with-associated-problems-as-failed.patch
+Patch105: 0001-Fix-packages-getting-erased-on-failed-update-with-dn.patch
 
 # These are not yet upstream
 # Audit support
@@ -616,6 +617,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Jun 12 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-10
+- Fix packages getting removed on failed update via dnf (#1718236)
+
 * Thu Dec 20 2018 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-9
 - Mark elements with associated problems as failed (needed for audit)
 
