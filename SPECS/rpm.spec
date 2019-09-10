@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.2
 #global snapver rc2
-%global rel 10
+%global rel 11
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -78,6 +78,7 @@ Patch102: 0001-Document-noverify-in-the-man-page-RhBug-1646458.patch
 Patch103: 0001-Handle-unsupported-digests-the-same-as-disabled-ones.patch
 Patch104: 0001-Mark-elements-with-associated-problems-as-failed.patch
 Patch105: 0001-Fix-packages-getting-erased-on-failed-update-with-dn.patch
+Patch106: 0001-Fix-off-by-one-in-hdrblobGet-making-last-entry-unrea.patch
 
 # These are not yet upstream
 # Audit support
@@ -617,6 +618,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Aug 16 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-11
+- Fix off-by-one in hdrblobGet() breaking large package verification (#1736821)
+
 * Wed Jun 12 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-10
 - Fix packages getting removed on failed update via dnf (#1718236)
 
