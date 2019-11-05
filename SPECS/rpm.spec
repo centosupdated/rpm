@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.2
 #global snapver rc2
-%global rel 11
+%global rel 25
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -77,8 +77,35 @@ Patch101: rpm-4.14.2-RPMTAG_MODULARITYLABEL.patch
 Patch102: 0001-Document-noverify-in-the-man-page-RhBug-1646458.patch
 Patch103: 0001-Handle-unsupported-digests-the-same-as-disabled-ones.patch
 Patch104: 0001-Mark-elements-with-associated-problems-as-failed.patch
-Patch105: 0001-Fix-packages-getting-erased-on-failed-update-with-dn.patch
-Patch106: 0001-Fix-off-by-one-in-hdrblobGet-making-last-entry-unrea.patch
+Patch105: 0001-Fix-ancient-python-GIL-locking-bug-on-callback-RhBug.patch
+Patch106: 0001-Fix-testing-for-wrong-variable-in-selinux-plugin-deb.patch
+Patch107: 0001-Log-RPMLOG_ERR-level-messages-on-actual-errors-in-se.patch
+Patch108: 0001-Only-read-through-payload-on-verify-if-actually-need.patch
+Patch109: 0001-Make-rpmsign-exit-values-more-consistent-with-our-ot.patch
+Patch110: 0002-Drop-internal-only-visibility-on-rpmvs-related-API.patch
+Patch111: 0003-Verify-packages-before-signing-RhBug-1646388.patch
+Patch112: 0001-Fix-FA_TOUCH-on-files-with-suid-sgid-bits-and-or-cap.patch
+Patch113: 0001-Sort-list-of-hard-linked-files-in-find-debuginfo.sh-.patch
+Patch114: 0001-Correct-rpm-ql-exit-value-when-optional-p-is-omitted.patch
+Patch115: 0001-Show-list-of-files-only-once-when-use-rpm-ql-and-mul.patch
+Patch116: 0001-Add-flag-to-use-strip-g-instead-of-full-strip-on-DSO.patch
+Patch117: 0001-Fix-segfault-on-fingerprinting-symlink-round-RhBug-1.patch
+Patch118: 0001-Fix-packages-getting-erased-on-failed-update-with-dn.patch
+Patch119: 0001-Use-in-condition-to-avoid-sub-processes-in-find-debu.patch
+Patch120: 0001-rpmsign-man-page-Add-line-about-rpmsign-requiring-a-.patch
+Patch121: 0001-Use-dpbath-only-with-full-path-RhBug-1696408.patch
+Patch122: 0001-Fix-a-blindingly-obvious-memleak-in-package-verify-s.patch
+Patch123: 0001-Fix-rpmfiles-memory-leak-on-postuntrans-file-trigger.patch
+Patch124: 0001-Fully-shutdown-DBUS-on-systemd_inhibit-cleanup-RhBug.patch
+Patch125: 0001-Remove-capabilities-instead-of-setting-empty-caps-vi.patch
+Patch126: 0001-Fix-off-by-one-in-hdrblobGet-making-last-entry-unrea.patch
+Patch127: 0001-Fix-memleak-during-transaction-verify-step-in-the-NO.patch
+
+# Python 3 string API sanity
+Patch500: 0001-In-Python-3-return-all-our-string-data-as-surrogate-.patch
+Patch501: 0001-Return-NULL-string-as-None-from-utf8FromString.patch
+# Temporary compat crutch, not upstream
+Patch502: 0001-Monkey-patch-.decode-method-to-our-strings-as-a-temp.patch
 
 # These are not yet upstream
 # Audit support
@@ -96,6 +123,8 @@ Patch1000: disable-python-extra.patch
 # Compile Python 3.6 stuff with /usr/libexec/platform-python instead of
 # /usr/bin/python3.6
 Patch1001: compile-with-Platform-Python-binary-where-relevant.patch
+# make unversioned %%__python an error unless explicitly overridden
+Patch1002: rpm-4.14.2-unversioned-python.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD 
@@ -618,11 +647,60 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
-* Fri Aug 16 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-11
-- Fix off-by-one in hdrblobGet() breaking large package verification (#1736821)
+* Wed Aug 07 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-25
+- Fix memory leak in verify code (#1714657)
 
-* Wed Jun 12 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-10
-- Fix packages getting removed on failed update via dnf (#1718236)
+* Wed Jul 31 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-24
+- Fix off-by-one in hdrblobGet() breaking large packages (#1722921)
+
+* Thu Jul 25 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-23
+- Use --dpbath only with full path (#1696408)
+- Fix memory leaks (#1714657)
+- Remove capabilities instead of setting empty caps via. --setcaps (#1700920)
+- Fix bash warning from solution for #1689810
+
+* Thu Jul 18 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-22
+- Add information about FIPS mode to rpmsign man page (#1726678)
+
+* Wed Jul 03 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-21
+- Fix bash warning from solution for #1689810
+
+* Thu Jun 06 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-20
+- Fix packages getting removed on failed update via dnf (#1710346)
+
+* Tue Jun 04 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-19
+- Fix rare segfault in fingerprinting symlink round (#1660232)
+
+* Tue Jun 04 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-18
+- Make use of unversioned %%__python macro an error (#1645663)
+
+* Wed Apr 24 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-17
+- Add flag to use strip -g instead of full strip on DSOs (#1689810)
+
+* Wed Apr 24 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-16
+- Sort list of hard linked files in find-debuginfo.sh (#1421272)
+- Correct rpm -ql exit value when optional -p is omitted (#1680610)
+- Show list of files only once when use rpm -ql and multiple rpm files (#1689898)
+
+* Fri Apr 12 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-15
+- Fix %_minimize_writes stripping suid/sgid bits and capabilities (#1690876)
+
+* Thu Apr 11 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-14
+- Verify packages before signing (#1646388)
+- Make rpmsign exist values more consistent with our other tools
+
+* Thu Apr 11 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-13
+- Report meaningful errors from SElinux plugin (#1679028)
+
+* Thu Apr 11 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-12
+- Fix an ancient GIL locking bug, required for the .decode() trick
+
+* Thu Apr 11 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-11
+- Revised patch for Py3 string data as surrogate-escaped utf-8 (#1631292)
+- Add a .decode() method to returned Py3 strings for compatibility
+
+* Wed Mar 06 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-10
+- Return all string data as surrogate-escaped utf-8 in Python 3 (#1631292)
 
 * Thu Dec 20 2018 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-9
 - Mark elements with associated problems as failed (needed for audit)
