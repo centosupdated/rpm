@@ -15,7 +15,7 @@
 # build with new db format
 %bcond_with ndb
 # build with zstd support?
-%bcond_with zstd
+%bcond_without zstd
 # build with lmdb support?
 %bcond_with lmdb
 
@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.2
 #global snapver rc2
-%global rel 25
+%global rel 36
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -96,16 +96,41 @@ Patch120: 0001-rpmsign-man-page-Add-line-about-rpmsign-requiring-a-.patch
 Patch121: 0001-Use-dpbath-only-with-full-path-RhBug-1696408.patch
 Patch122: 0001-Fix-a-blindingly-obvious-memleak-in-package-verify-s.patch
 Patch123: 0001-Fix-rpmfiles-memory-leak-on-postuntrans-file-trigger.patch
-Patch124: 0001-Fully-shutdown-DBUS-on-systemd_inhibit-cleanup-RhBug.patch
 Patch125: 0001-Remove-capabilities-instead-of-setting-empty-caps-vi.patch
 Patch126: 0001-Fix-off-by-one-in-hdrblobGet-making-last-entry-unrea.patch
 Patch127: 0001-Fix-memleak-during-transaction-verify-step-in-the-NO.patch
+Patch128: 0001-Detect-kernel-modules-by-.modinfo-section-presence-f.patch
+Patch129: 0002-Support-build-id-generation-from-compressed-ELF-file.patch
+Patch130: 0001-Add-step-to-find-debuginfo.sh-script-to-compress-ann.patch
+Patch131: 0001-rpmpgp-Handle-EOF-without-EOL-better-at-END-PGP.patch
+Patch132: 0001-debugedit-Refactor-reading-writing-of-relocated-valu.patch
+Patch133: 0002-Handle-.debug_macro-in-debugedit.patch
+Patch134: 0003-debugedit-Make-sure-.debug_line-old-new-idx-start-eq.patch
+Patch135: 0001-Pass-RPM_BUILD_NCPUS-to-build-scripts.patch
+Patch136: 0001-Use-RPM_BUILD_NCPUS-in-brp-strip-static-archive.patch
+Patch137: 0001-Fix-brp-strip-static-archive-parallelism.patch
+Patch138: 0001-Use-newline-as-a-delimiter-to-avoid-xargs-messing-up.patch
+Patch139: 0001-Make-check-buildroot-check-the-build-files-in-parall.patch
+Patch140: 0001-Fix-resource-leaks-on-zstd-open-error-paths.patch
+# XXX should be before 0001-Pass-RPM_BUILD_NCPUS-to-build-scripts.patch
+Patch141: 0001-Isolate-_smp_build_ncpus-and-use-it-for-_smp_mflags.patch
+Patch143: 0002-build-check-rich-dependencies-for-special-characters.patch
+Patch144: 0003-Add-support-for-sorting-caret-higher-than-base-versi.patch
+Patch145: rpm-4.14.x-whitelist-name.patch
+Patch146: 0001-Consolidate-allowed-version-release-evr-allowed-char.patch
+Patch147: 0002-Actually-permit-caret-in-version-release-and-evr-str.patch
 
 # Python 3 string API sanity
 Patch500: 0001-In-Python-3-return-all-our-string-data-as-surrogate-.patch
 Patch501: 0001-Return-NULL-string-as-None-from-utf8FromString.patch
 # Temporary compat crutch, not upstream
 Patch502: 0001-Monkey-patch-.decode-method-to-our-strings-as-a-temp.patch
+# Make test-suite work with Python 3
+Patch503: 0001-Honor-PYTHON-from-configure-when-running-tests.patch
+Patch504: 0002-Use-Python-3-compatible-exception-syntax-in-tests.patch
+Patch505: 0003-Fix-couple-of-bytes-vs-strings-issues-in-Python-test.patch
+Patch506: 0004-Bump-the-minimum-Python-version-requirement-to-2.7.patch
+Patch507: 0005-Drop-an-unnecessary-Python-2-vs-3-incompatibility-fr.patch
 
 # These are not yet upstream
 # Audit support
@@ -433,7 +458,8 @@ done;
     %{?with_zstd: --enable-zstd} \
     %{?with_lmdb: --enable-lmdb} \
     --enable-python \
-    --with-crypto=openssl
+    --with-crypto=openssl \
+    PYTHON=python3
 
 make %{?_smp_mflags}
 
@@ -647,6 +673,41 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Jan 09 2020 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-36
+- Revert DBUS shutdown patch, it causes regressions (#1783346)
+
+* Wed Nov 27 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-35
+- Revert mistakenly included patch from caret backport
+
+* Thu Nov 21 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-34
+- Backport caret version operator (#1654901)
+
+* Thu Nov 21 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-33
+- Backport _smp_build_ncpus macro for #1691824 and #1704354
+
+* Thu Nov 21 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-32
+- Fix resource leaks on zstd open error
+
+* Mon Nov 18 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-31
+- Parallelize /usr/lib/rpm/brp-strip-static-archive (#1691824)
+- Parallelize /usr/lib/rpm/check-buildroot (#1704354)
+
+* Tue Nov 12 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-30
+- Handle gcc -g3 debug level output in debuginfo (#1630926)
+
+* Thu Oct 24 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-29
+- Use Python 3 for the test suite and make it pass (#1724138)
+
+* Thu Oct 24 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-28
+- Accept PGP public keys with missing EOL (#1733971)
+
+* Thu Oct 24 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-27
+- Support generating build-id's from compressed ELF files (#1650074)
+- Compress annobit notes in find-debuginfo (#1719837)
+
+* Wed Oct 16 2019 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-26
+- Re-enable support for zstd (#1715799)
+
 * Wed Aug 07 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-25
 - Fix memory leak in verify code (#1714657)
 
