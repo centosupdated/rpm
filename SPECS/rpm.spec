@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}40%{?dist}
+Release: %{?snapver:0.%{snapver}.}43%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -97,6 +97,8 @@ Patch194: rpm-4.11.x-disk-space-calculation.patch
 Patch195: rpm-4.11.x-remove-perl-provides-from-requires.patch
 Patch196: rpm-4.13.x-bad-owner-group.patch
 Patch197: rpm-4.11.x-perl.req-6.patch
+Patch198: rpm-4.13.x-fix-segfault-on-fingerprint-symlink.patch
+Patch199: rpm-4.11.x-dependson.patch
 
 # Filter soname dependencies by name
 Patch200: rpm-4.11.x-filter-soname-deps.patch
@@ -146,6 +148,7 @@ Patch504: rpm-4.11.x-add-g-libs.patch
 # Fixed upstream:
 # https://github.com/rpm-software-management/rpm/commit/a8e51b3bb05c6acb1d9b2e3d34f859ddda1677be
 Patch505: rpm-4.11.3-brp-python-bytecompile-Fix-when-default-python-is-no.patch
+Patch506: rpm-4.11.x-correct-g-libs.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD 
@@ -383,6 +386,8 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch195 -p1 -b .perl.req5
 %patch196 -p1 -b .badowner
 %patch197 -p1 -b .perl.req6
+%patch198 -p1 -b .sf_fingerprint
+%patch199 -p1 -b .dependson
 
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
@@ -416,6 +421,7 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch503 -p1 -b .reinstall
 %patch504 -p1 -b .g-libs
 %patch505 -p1 -b .brp-python-bytecompile
+%patch506 -p1 -b .fix-g-libs
 
 %if %{with int_bdb}
 ln -s db-%{bdbver} db
@@ -647,6 +653,15 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Fri Oct 04 2019 Panu Matilainen <pmatilai@redhat.com> - 4.11.3-43
+- Fix packages getting removed on failed update via dnf (#1710691)
+
+* Wed Aug 21 2019 Pavlina Moravcova Varekova <pmoravco@redhat.com> - 4.11.3-42
+- Fix segfault on fingerprint symlink (#1660232)
+
+* Fri Aug 16 2019 Pavlina Moravcova Varekova <pmoravco@redhat.com> - 4.11.3-41
+- Fix bogus if-condition in find-debuginfo.sh (#1720590)
+
 * Sun May 26 2019 Pavlina Moravcova Varekova <pmoravco@redhat.com> - 4.11.3-40
 - Remove only special perl dependencies provided in the same file (#1570181)
 
