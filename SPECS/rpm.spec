@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.2
 #global snapver rc2
-%global rel 25
+%global rel 26
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -96,7 +96,6 @@ Patch120: 0001-rpmsign-man-page-Add-line-about-rpmsign-requiring-a-.patch
 Patch121: 0001-Use-dpbath-only-with-full-path-RhBug-1696408.patch
 Patch122: 0001-Fix-a-blindingly-obvious-memleak-in-package-verify-s.patch
 Patch123: 0001-Fix-rpmfiles-memory-leak-on-postuntrans-file-trigger.patch
-Patch124: 0001-Fully-shutdown-DBUS-on-systemd_inhibit-cleanup-RhBug.patch
 Patch125: 0001-Remove-capabilities-instead-of-setting-empty-caps-vi.patch
 Patch126: 0001-Fix-off-by-one-in-hdrblobGet-making-last-entry-unrea.patch
 Patch127: 0001-Fix-memleak-during-transaction-verify-step-in-the-NO.patch
@@ -647,6 +646,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Jan 14 2020 Panu Matilainen <pmatilai@redhat.com> - 4.14.2-26
+- Revert DBUS-shutdown patch, it causes regressions (#1790794)
+
 * Wed Aug 07 2019 Florian Festi <ffesti@redhat.com> - 4.14.2-25
 - Fix memory leak in verify code (#1714657)
 
