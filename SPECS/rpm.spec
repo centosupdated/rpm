@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}43%{?dist}
+Release: %{?snapver:0.%{snapver}.}45%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -103,6 +103,8 @@ Patch199: rpm-4.11.x-dependson.patch
 # Filter soname dependencies by name
 Patch200: rpm-4.11.x-filter-soname-deps.patch
 Patch201: rpm-4.11.x-do-not-filter-ld64.patch
+
+Patch202: rpm-4.14.x-PGP-handle-no-EOL-at-EOF.patch
 
 # These are not yet upstream
 Patch301: rpm-4.6.0-niagara.patch
@@ -392,6 +394,8 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch200 -p1 -b .filter-soname-deps
 %patch201 -p1 -b .dont-filter-ld64
 
+%patch202 -p1 -b .PGP-no-EOL
+
 %patch301 -p1 -b .niagara
 %patch302 -p1 -b .geode
 %patch304 -p1 -b .ldflags
@@ -653,6 +657,12 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Tue Jun 02 2020 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-45
+- Actually apply the previous patch
+
+* Wed May 27 2020 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-44
+- Accept PGP public keys with missing EOL (#1840006)
+
 * Fri Oct 04 2019 Panu Matilainen <pmatilai@redhat.com> - 4.11.3-43
 - Fix packages getting removed on failed update via dnf (#1710691)
 
