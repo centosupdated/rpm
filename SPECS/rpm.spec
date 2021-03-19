@@ -30,7 +30,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 13
+%global rel 13.1
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -136,6 +136,9 @@ Patch1000: disable-python-extra.patch
 Patch1001: compile-with-Platform-Python-binary-where-relevant.patch
 # make unversioned %%__python an error unless explicitly overridden
 Patch1002: rpm-4.14.2-unversioned-python.patch
+
+Patch9999: https://github.com/rpm-software-management/rpm/pull/1470.patch
+Provides: rpm(pr1470)
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD 
@@ -410,6 +413,13 @@ Obsoletes: fapolicyd-dnf-plugin
 %description plugin-fapolicyd
 %{summary}.
 
+%package plugin-reflink
+Summary: Rpm plugin for reflink functionality
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-reflink
+%{summary}.
+
 %endif # with plugins
 
 %prep
@@ -557,6 +567,7 @@ make check || cat tests/rpmtests.log
 %{_bindir}/rpm2archive
 %endif
 %{_bindir}/rpm2cpio
+%{_bindir}/rpm2extents
 %{_bindir}/rpmdb
 %{_bindir}/rpmkeys
 %{_bindir}/rpmquery
@@ -619,6 +630,9 @@ make check || cat tests/rpmtests.log
 %files plugin-fapolicyd
 %{_libdir}/rpm-plugins/fapolicyd.so
 %{_mandir}/man8/rpm-plugin-fapolicyd.8*
+
+%files plugin-reflink
+%{_libdir}/rpm-plugins/reflink.so
 %endif # with plugins
 
 %files build-libs
@@ -681,6 +695,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Mar 18 2021 Matthew Almond <malmond@fb.com> - 4.14.3-13.1
+- PR1470 (CoW)
+
 * Fri Feb 12 2021 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-13
 - Fix minor issues found by COVSCAN in fapolicyd plugin
 - Actually honor libarchive bcond at configure time (#1902887)
