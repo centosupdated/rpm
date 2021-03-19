@@ -11,9 +11,9 @@
 # build with libarchive? (needed for rpm2archive)
 %bcond_without libarchive
 # build with libimaevm.so
-%bcond_without libimaevm
+%bcond_with libimaevm
 # build with new db format
-%bcond_with ndb
+%bcond_without ndb
 # build with zstd support?
 %bcond_without zstd
 # build with lmdb support?
@@ -137,6 +137,8 @@ Patch1001: compile-with-Platform-Python-binary-where-relevant.patch
 # make unversioned %%__python an error unless explicitly overridden
 Patch1002: rpm-4.14.2-unversioned-python.patch
 
+Patch9998: https://github.com/rpm-software-management/rpm/pull/1381.patch
+Provides: rpm(pr1381)
 Patch9999: https://github.com/rpm-software-management/rpm/pull/1470.patch
 Provides: rpm(pr1470)
 
@@ -696,6 +698,7 @@ make check || cat tests/rpmtests.log
 
 %changelog
 * Thu Mar 18 2021 Matthew Almond <malmond@fb.com> - 4.14.3-13.1
+- PR1381 (Fix Fseek for offset > 2GiB)
 - PR1470 (CoW)
 
 * Fri Feb 12 2021 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-13
