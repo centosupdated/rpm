@@ -576,9 +576,7 @@ fi
 
 %changelog
 * Tue Jun 15 2021 Mohan Boddu <mboddu@redhat.com> - 4.16.1.3-1.2
-- Rebuilt for RHEL 9 BETA for openssl 3.0
-
-Related: rhbz#1971065
+- Rebuilt for RHEL 9 BETA for openssl 3.0. Related: rhbz#1971065
 
 * Fri Apr 16 2021 Mohan Boddu <mboddu@redhat.com> - 4.16.1.3-1.1
 - Rebuilt for RHEL 9 BETA on Apr 15th 2021. Related: rhbz#1947937
