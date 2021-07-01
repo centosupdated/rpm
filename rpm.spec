@@ -84,6 +84,9 @@ Patch914: 0004-NFC-debugedit-Move-code-to-separate-functions.patch
 Patch915: 0005-debugedit-Implement-DWARF-5-unit-header-and-new-form.patch
 Patch916: 0006-debugedit-Handle-DWARF-5-debug_line-and-debug_line_s.patch
 
+# Downstream-only patches
+Patch1000: rpm-4.16.1.3-hashtab-use-after-free-fix.patch
+
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD
 License: GPLv2+
