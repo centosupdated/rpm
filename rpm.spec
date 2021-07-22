@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 3
+%global rel 4
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -69,6 +69,7 @@ Patch7: 0001-Issue-deprecation-warning-when-creating-BDB-database.patch
 
 # Patches already upstream:
 Patch100: rpm-4.16.1.3-imp-covscan-fixes.patch
+Patch101: rpm-4.16.1.3-rpmsign-support-EdDSA-sig.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -579,6 +580,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Jul 22 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-4
+- Add support for EdDSA signatures to rpmsign (#1962234)
+
 * Mon Jul 12 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-3
 - Release bump for a rebuild
 
