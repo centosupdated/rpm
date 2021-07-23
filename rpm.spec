@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 4
+%global rel 5
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -595,6 +595,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Jul 23 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-5
+- Rebuild for gating.yaml
+
 * Thu Jul 22 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-4
 - Add support for EdDSA signatures to rpmsign (#1962234)
 - Add fapolicyd plugin (#1942549)
