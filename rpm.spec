@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 5
+%global rel 6
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -595,6 +595,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Jul 28 2021 Florian Weimer <fweimer@redhat.com> - 4.16.1.3-6
+- Rebuild to pick up OpenSSL 3.0 Beta ABI (#1984097)
+
 * Fri Jul 23 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-5
 - Rebuild for gating.yaml
 
