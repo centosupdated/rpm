@@ -12,6 +12,8 @@
 %bcond_without libarchive
 # build with libimaevm.so
 %bcond_with libimaevm
+# build with libfsverity.so
+%bcond_without libfsverity
 # build with new db format
 %bcond_without ndb
 # build with zstd support?
@@ -30,7 +32,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 15.1
+%global rel 15.2
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -140,6 +142,43 @@ Patch1001: compile-with-Platform-Python-binary-where-relevant.patch
 # make unversioned %%__python an error unless explicitly overridden
 Patch1002: rpm-4.14.2-unversioned-python.patch
 
+# fsverity support
+%if %{with libfsverity}
+Patch1950: 0001-Add-RPMTAG_AUTOINSTALLED-reservation.patch
+Patch1951: 0002-Add-RPMTAG_IDENTITY-reservation.patch
+Patch1952: 0003-Use-lower-level-headerPut-for-file-signing.patch
+Patch1953: 0004-Place-file-signatures-into-the-signature-header-wher.patch
+Patch1954: 0005-Unbreak-file-signing-from-previous-commit.patch
+Patch1955: 0006-Assume-failure-in-rpmSignFiles.patch
+Patch1956: 0007-Use-rpm-file-info-sets-instead-of-header-for-retriev.patch
+Patch1957: 0008-Eliminate-redundant-signature-length-calculation-fun.patch
+Patch1958: 0009-Drop-redundant-check-on-hash-algo-name.patch
+Patch1959: 0010-Drop-redundant-check-on-hash-algo-name.patch
+Patch1960: 0011-Generalize-file-signing-to-use-a-generic-flags-field.patch
+Patch1961: 0012-Stop-adding-rpm-v3-header-payload-signatures-by-defa.patch
+Patch1962: 0013-RPMTAG_PAYLOADDIGESTALT-is-not-backported-here-don-t.patch
+Patch1963: 0014-Drop-support-for-dmalloc.patch
+Patch1964: 0015-rpmsign-RPMSIGN_FLAG_IMA-is-already-set.patch
+Patch1965: 0016-Add-basic-autoconf-and-framework-for-fsverity-suppor.patch
+Patch1966: 0017-rpmsign-Add-helper-to-indicate-file-signing-enabled.patch
+Patch1967: 0018-rpmsign-Handle-certpath-for-signing-certificate.patch
+Patch1968: 0019-Implement-rpmSignVerity.patch
+Patch1969: 0020-Introduce-base2bin-a-helper-to-convert-tag-array-of-.patch
+Patch1970: 0021-rpmsignverity-Add-verity-signature-headers-to-the-pa.patch
+Patch1971: 0022-rpmSignVerity-Generate-signatures-for-files-not-pres.patch
+Patch1972: 0023-Process-verity-tag-on-package-read.patch
+Patch1973: 0024-Generate-a-zero-length-signature-for-symlinks.patch
+Patch1974: 0025-rpmsignverity.c-Clean-up-debug-logging.patch
+Patch1975: 0026-fsverity-add-tag-for-fsverity-algorithm.patch
+Patch1976: 0027-plugins-fsverity-Install-fsverity-signatures.patch
+Patch1977: 0028-fsverity-plugin-Use-tag-for-algorithm.patch
+Patch1978: 0029-Add-fsverity-tags-to-rpmgeneral.at.patch
+Patch1979: 0030-Add-delfilesign-flag-to-delete-IMA-and-fsverity-file.patch
+Patch1980: 0031-Update-man-page-for-rpmsign.patch
+Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
+Patch1982: 0033-Enable-fsverity-in-CI.patch
+%endif
+
 Patch9998: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
 Patch9999: https://github.com/rpm-software-management/rpm/pull/1470.patch
@@ -221,6 +260,10 @@ BuildRequires: libubsan
 %global imadevname ima-evm-utils
 %endif
 BuildRequires: %{imadevname} >= 1.0
+%endif
+
+%if %{with libfsverity}
+BuildRequires: fsverity-utils-devel >= 1.1
 %endif
 
 %description
@@ -398,6 +441,17 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %description plugin-ima
 %{summary}
 
+%if %{with libfsverity}
+%package plugin-fsverity
+Summary: Rpm plugin fsverity file signatures
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-fsverity
+%{summary}
+
+%endif
+
 %package plugin-prioreset
 Summary: Rpm plugin for resetting scriptlet priorities for SysV init
 Group: System Environment/Base
@@ -471,6 +525,7 @@ done;
     %{?with_ndb: --enable-ndb} \
     %{!?with_libarchive: --without-archive} \
     %{?with_libimaevm: --with-imaevm} \
+    %{?with_libfsverity: --with-fsverity} \
     %{?with_zstd: --enable-zstd} \
     %{?with_lmdb: --enable-lmdb} \
     --with-fapolicyd \
@@ -616,6 +671,11 @@ make check || cat tests/rpmtests.log
 %if %{with plugins}
 %dir %{_libdir}/rpm-plugins
 
+%if %{with libfsverity}
+%files plugin-fsverity
+%{_libdir}/rpm-plugins/fsverity.so
+%endif
+
 %files plugin-syslog
 %{_libdir}/rpm-plugins/syslog.so
 
@@ -700,6 +760,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Aug 03 2021 Matthew Almond <malmond@fb.com> - 4.14.3-15.2
+- Added fsverity backport
+
 * Sat Jul 24 2021 Neal Gompa <ngompa@centosproject.org> - 4.14.3-15.1
 - Rebuild for Hyperscale
 

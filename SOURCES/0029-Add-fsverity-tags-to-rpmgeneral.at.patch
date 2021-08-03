@@ -1,0 +1,28 @@
+From 3132053a066b3dc8aa38b358ecd316ee60fd0f7c Mon Sep 17 00:00:00 2001
+From: Jes Sorensen <jsorensen@fb.com>
+Date: Mon, 20 Apr 2020 18:52:08 -0400
+Subject: [PATCH 29/33] Add fsverity tags to rpmgeneral.at
+
+Make sure we pass the checks with the new tags in place.
+
+Signed-off-by: Jes Sorensen <jsorensen@fb.com>
+---
+ tests/rpmgeneral.at | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tests/rpmgeneral.at b/tests/rpmgeneral.at
+index 45d38698b..8a7dc827f 100644
+--- a/tests/rpmgeneral.at
++++ b/tests/rpmgeneral.at
+@@ -291,6 +291,8 @@ VERBOSE
+ VERIFYSCRIPT
+ VERIFYSCRIPTFLAGS
+ VERIFYSCRIPTPROG
++VERITYSIGNATUREALGO
++VERITYSIGNATURES
+ VERSION
+ XPM
+ ])
+-- 
+2.27.0
+
