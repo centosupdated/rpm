@@ -133,6 +133,8 @@ Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
 Patch1982: 0033-Enable-fsverity-in-CI.patch
 %endif
 
+Patch9999: measure.patch
+
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD
 License: GPLv2+
@@ -382,6 +384,14 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %description plugin-audit
 %{summary}.
 
+%package plugin-measure
+Summary: Rpm plugin for measure
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-measure
+Adds measure support
+
 # with plugins
 %endif
 
@@ -606,6 +616,9 @@ fi
 %files plugin-audit
 %{_libdir}/rpm-plugins/audit.so
 %{_mandir}/man8/rpm-plugin-audit.8*
+
+%files plugin-measure
+%{_libdir}/rpm-plugins/measure.so
 # with plugins
 %endif
 
@@ -667,6 +680,7 @@ fi
 %changelog
 * Fri Feb 25 2022 Manu Bretelle <chantra@fb.com> - 4.16.1.3-11.1
 - Added fsverity backport
+- Added measure plugin support
 
 * Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11
 - Fix IMA signature lengths assumed constant, take III (#2018937)
