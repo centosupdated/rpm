@@ -32,7 +32,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 15.3
+%global rel 15.4
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -183,6 +183,7 @@ Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
 Patch9991: https://github.com/rpm-software-management/rpm/pull/1470.patch
 Provides: rpm(pr1470)
+Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD 
@@ -479,6 +480,14 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %description plugin-reflink
 %{summary}.
 
+%package plugin-measure
+Summary: Rpm plugin for measure
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-measure
+Adds measure support
+
 %endif # with plugins
 
 %prep
@@ -698,6 +707,9 @@ make check || cat tests/rpmtests.log
 %files plugin-reflink
 %{_bindir}/rpm2extents
 %{_libdir}/rpm-plugins/reflink.so
+
+%files plugin-measure
+%{_libdir}/rpm-plugins/measure.so
 %endif # with plugins
 
 %files build-libs
@@ -760,6 +772,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Aug 03 2021 Matthew Almond <malmond@fb.com> - 4.14.3-15.4
+- Add measure plugin
+
 * Tue Aug 03 2021 Matthew Almond <malmond@fb.com> - 4.14.3-15.3
 - Move rpm2extents to plugin package
 
