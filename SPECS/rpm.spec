@@ -11,7 +11,7 @@
 # build with libarchive? (needed for rpm2archive)
 %bcond_without libarchive
 # build with libimaevm.so
-%bcond_with libimaevm
+%bcond_without libimaevm
 # build with libfsverity.so
 %bcond_without libfsverity
 # build with new db format
