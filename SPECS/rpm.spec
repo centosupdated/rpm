@@ -12,8 +12,16 @@
 %bcond_without libarchive
 # build with libimaevm.so
 %bcond_without libimaevm
+%ifarch aarch64 ppc64le
+# no fsverity on RHEL based aarch64 or ppc64le
+# due to PAGESIZE == 64k
+# https://pagure.io/centos-sig-hyperscale/package-bugs/issue/8
+# build without libfsverity.so
+%bcond_with libfsverity
+%else
 # build with libfsverity.so
 %bcond_without libfsverity
+%endif
 # build with new db format
 %bcond_without ndb
 # build with zstd support?
