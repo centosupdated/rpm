@@ -786,6 +786,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Sep 16 2021 Matthew Almond <malmond@fb.com> - 4.14.3-18.1
+- Rebase c8s-sig-hyperscale-experimental branch onto c8s changes
+
 * Thu Aug 26 2021 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-18
 - Address important covscan issues (#1996665), vol. 2
 
