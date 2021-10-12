@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}45%{?dist}
+Release: %{?snapver:0.%{snapver}.}46%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -105,6 +105,7 @@ Patch200: rpm-4.11.x-filter-soname-deps.patch
 Patch201: rpm-4.11.x-do-not-filter-ld64.patch
 
 Patch202: rpm-4.14.x-PGP-handle-no-EOL-at-EOF.patch
+Patch203: rpm-4.11.x-bump-up-the-limit-of-signature-header-to-64MB.patch
 
 # These are not yet upstream
 Patch301: rpm-4.6.0-niagara.patch
@@ -395,6 +396,7 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %patch201 -p1 -b .dont-filter-ld64
 
 %patch202 -p1 -b .PGP-no-EOL
+%patch203 -p1 -b .sig-limit-bump
 
 %patch301 -p1 -b .niagara
 %patch302 -p1 -b .geode
@@ -657,6 +659,9 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Fri Sep 17 2021 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-46
+- Bump up the limit of signature header to 64MB (#1993242)
+
 * Tue Jun 02 2020 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-45
 - Actually apply the previous patch
 
