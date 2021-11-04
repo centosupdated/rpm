@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 18.1
+%global rel 18.2
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -187,6 +187,7 @@ Patch1979: 0030-Add-delfilesign-flag-to-delete-IMA-and-fsverity-file.patch
 Patch1980: 0031-Update-man-page-for-rpmsign.patch
 Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
 Patch1982: 0033-Enable-fsverity-in-CI.patch
+Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
 %endif
 
 Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
@@ -277,7 +278,7 @@ BuildRequires: %{imadevname} >= 1.0
 %endif
 
 %if %{with libfsverity}
-BuildRequires: fsverity-utils-devel >= 1.1
+BuildRequires: fsverity-utils-devel >= 1.4
 %endif
 
 %description
@@ -786,6 +787,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Nov 04 2021 Matthew Almond <malmond@fb.com> - 4.14.3-18.2
+- Include PR1779
+
 * Thu Sep 16 2021 Matthew Almond <malmond@fb.com> - 4.14.3-18.1
 - Rebase c8s-sig-hyperscale-experimental branch onto c8s changes
 
