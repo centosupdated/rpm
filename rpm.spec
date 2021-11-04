@@ -131,6 +131,7 @@ Patch1979: 0030-Add-delfilesign-flag-to-delete-IMA-and-fsverity-file.patch
 Patch1980: 0031-Update-man-page-for-rpmsign.patch
 Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
 Patch1982: 0033-Enable-fsverity-in-CI.patch
+Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
 %endif
 
 Patch9999: measure.patch
@@ -197,7 +198,7 @@ BuildRequires: ima-evm-utils-devel >= 1.0
 %endif
 
 %if %{with libfsverity}
-BuildRequires: fsverity-utils-devel >= 1.1
+BuildRequires: fsverity-utils-devel >= 1.4
 %endif
 
 %description
