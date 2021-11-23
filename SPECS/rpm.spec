@@ -21,7 +21,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}46%{?dist}
+Release: %{?snapver:0.%{snapver}.}48%{?dist}
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://rpm.org/releases/rpm-4.11.x/%{name}-%{srcver}.tar.bz2
@@ -106,6 +106,7 @@ Patch201: rpm-4.11.x-do-not-filter-ld64.patch
 
 Patch202: rpm-4.14.x-PGP-handle-no-EOL-at-EOF.patch
 Patch203: rpm-4.11.x-bump-up-the-limit-of-signature-header-to-64MB.patch
+Patch204: rpm-4.11.x-improve-sig-header-range-checks.patch
 
 # These are not yet upstream
 Patch301: rpm-4.6.0-niagara.patch
@@ -397,6 +398,7 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 
 %patch202 -p1 -b .PGP-no-EOL
 %patch203 -p1 -b .sig-limit-bump
+%patch204 -p1 -b .sig-hdr-check
 
 %patch301 -p1 -b .niagara
 %patch302 -p1 -b .geode
@@ -659,6 +661,13 @@ exit 0
 %doc COPYING doc/librpm/html/*
 
 %changelog
+* Mon Nov 01 2021 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-48
+- Fix double-free in previously added patch (#2004228)
+
+* Thu Oct 21 2021 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-47
+- Improve range checks on signature and main header tags (#2004228)
+- Fixes CVE-2021-20271
+
 * Fri Sep 17 2021 Michal Domonkos <mdomonko@redhat.com> - 4.11.3-46
 - Bump up the limit of signature header to 64MB (#1993242)
 
