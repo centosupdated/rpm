@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 8
+%global rel 9
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -606,6 +606,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Dec 13 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-9
+- Fix-up IMA signature lengths patch (#2018937)
+
 * Thu Dec 09 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-8
 - Support hash v8 databases from BDB < 4.6 (#1965147)
 - Ensure ELF files get stripped when debuginfo is disabled (#1999009)
