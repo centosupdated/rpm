@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 7
+%global rel 9
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -72,6 +72,11 @@ Patch100: rpm-4.16.1.3-imp-covscan-fixes.patch
 Patch101: rpm-4.16.1.3-rpmsign-support-EdDSA-sig.patch
 Patch102: rpm-4.16.1.3-add-fapolicyd-plugin.patch
 Patch103: rpm-4.16.1.3-unblock-signals-in-forked-scriptlets.patch
+Patch104: rpm-4.16.1.3-support-bdb-hash-v8.patch
+Patch105: rpm-4.16.1.3-ELF-files-strip-when-debuginfo-disabled.patch
+Patch106: rpm-4.16.1.3-unbreak-checking-of-installed-rich-deps.patch
+Patch107: rpm-4.16.1.3-fix-IMA-sig-len-assumed-const.patch
+Patch108: rpm-4.16.1.3-validate-and-require-subkey-binding-sigs.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -368,6 +373,7 @@ done;
     --with-cap \
     --with-acl \
     %{?with_ndb: --enable-ndb} \
+    %{!?with_libarchive: --without-archive} \
     %{?with_libimaevm: --with-imaevm} \
     %{?with_zstd: --enable-zstd} \
     %{?with_sqlite: --enable-sqlite} \
@@ -461,7 +467,9 @@ fi
 %attr(0644, root, root) %ghost /var/lib/rpm/.*.lock
 
 %{_bindir}/rpm
+%if %{with libarchive}
 %{_bindir}/rpm2archive
+%endif
 %{_bindir}/rpm2cpio
 %{_bindir}/rpmdb
 %{_bindir}/rpmkeys
@@ -471,7 +479,9 @@ fi
 %{_mandir}/man8/rpm.8*
 %{_mandir}/man8/rpmdb.8*
 %{_mandir}/man8/rpmkeys.8*
+%if %{with libarchive}
 %{_mandir}/man8/rpm2archive.8*
+%endif
 %{_mandir}/man8/rpm2cpio.8*
 %{_mandir}/man8/rpm-misc.8*
 %{_mandir}/man8/rpm-plugins.8*
@@ -596,6 +606,19 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Dec 13 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-9
+- Fix-up IMA signature lengths patch (#2018937)
+
+* Thu Dec 09 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-8
+- Support hash v8 databases from BDB < 4.6 (#1965147)
+- Ensure ELF files get stripped when debuginfo is disabled (#1999009)
+- Actually honor libarchive bcond at configure time (#1999012)
+- Unbreak checking of installed rich dependencies (#2015407)
+- Rebuild against soname bump in ima-evm-utils (#2026079)
+- Fix IMA signature lengths assumed constant (#2018937)
+- Validate and require subkey binding sigs on PGP pubkeys (#1943724)
+- Fixes CVE-2021-3521
+
 * Thu Aug 19 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-7
 - Unblock signals in forked scriptlets (#1991667)
 
