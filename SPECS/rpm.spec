@@ -192,10 +192,11 @@ Patch1982: 0033-Enable-fsverity-in-CI.patch
 Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
 %endif
 
-Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
-Provides: rpm(pr1381)
-Patch9991: https://github.com/rpm-software-management/rpm/pull/1470.patch
-Provides: rpm(pr1470)
+Patch9989: 1534.patch
+#Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
+#Provides: rpm(pr1381)
+#Patch9991: https://github.com/rpm-software-management/rpm/pull/1470.patch
+#Provides: rpm(pr1470)
 Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
@@ -489,13 +490,6 @@ Obsoletes: fapolicyd-dnf-plugin
 %description plugin-fapolicyd
 %{summary}.
 
-%package plugin-reflink
-Summary: Rpm plugin for reflink functionality
-Requires: rpm-libs%{_isa} = %{version}-%{release}
-
-%description plugin-reflink
-%{summary}.
-
 %package plugin-measure
 Summary: Rpm plugin for measure
 Group: System Environment/Base
@@ -720,10 +714,6 @@ make check || cat tests/rpmtests.log
 %files plugin-fapolicyd
 %{_libdir}/rpm-plugins/fapolicyd.so
 %{_mandir}/man8/rpm-plugin-fapolicyd.8*
-
-%files plugin-reflink
-%{_bindir}/rpm2extents
-%{_libdir}/rpm-plugins/reflink.so
 
 %files plugin-measure
 %{_libdir}/rpm-plugins/measure.so
