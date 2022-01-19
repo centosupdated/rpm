@@ -14,9 +14,10 @@ diff --git a/macros.in b/macros.in
 index 3cc8a3555..c8a087959 100644
 --- a/macros.in
 +++ b/macros.in
-@@ -1173,5 +1173,6 @@ package or when debugging this package.\
+@@ -1173,6 +1173,7 @@ package or when debugging this package.\
  # Transaction plugin macros
  %__plugindir		%{_libdir}/rpm-plugins
+ %__transaction_reflink		%{__plugindir}/reflink.so
 +%__transaction_measure		%{__plugindir}/measure.so
  %__transaction_systemd_inhibit	%{__plugindir}/systemd_inhibit.so
  %__transaction_selinux		%{__plugindir}/selinux.so
