@@ -793,6 +793,11 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Feb 01 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.2
+- Include PR1534
+- Rebase PR1470 on top of PR1534
+- Include support to validate signature while transcoding file
+
 * Tue Feb 01 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.1
 - Rebuild for Hyperscale
 
