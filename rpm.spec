@@ -134,6 +134,7 @@ Patch1982: 0033-Enable-fsverity-in-CI.patch
 Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
 %endif
 
+Patch9989: 1534.patch
 Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
@@ -682,6 +683,7 @@ fi
 * Fri Feb 25 2022 Manu Bretelle <chantra@fb.com> - 4.16.1.3-11.1
 - Added fsverity backport
 - Added measure plugin support
+- Apply GH1534 in preparation of RPM cow patch
 
 * Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11
 - Fix IMA signature lengths assumed constant, take III (#2018937)
