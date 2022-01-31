@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 9
+%global rel 10
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -77,6 +77,9 @@ Patch105: rpm-4.16.1.3-ELF-files-strip-when-debuginfo-disabled.patch
 Patch106: rpm-4.16.1.3-unbreak-checking-of-installed-rich-deps.patch
 Patch107: rpm-4.16.1.3-fix-IMA-sig-len-assumed-const.patch
 Patch108: rpm-4.16.1.3-validate-and-require-subkey-binding-sigs.patch
+Patch109: rpm-4.16.1.3-bump-rpmdb-cookie-hash-to-SHA256-for-FIPS.patch
+Patch110: rpm-4.16.1.3-add-path-query-option.patch
+Patch111: rpm-4.16.1.3-skip-recorded-symlinks-in-setperms.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -606,6 +609,12 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Jan 31 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-10
+- Address covscan issues in binding sigs validation patch (#1943724)
+- Bump hash for rpmdb cookie to SHA256 for FIPS (#2048455)
+- Add --path query option (#2037352)
+- Skip recorded symlinks in --setperms (#2025906)
+
 * Mon Dec 13 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-9
 - Fix-up IMA signature lengths patch (#2018937)
 
