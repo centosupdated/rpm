@@ -197,6 +197,8 @@ Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
 Patch9991: https://github.com/chantra/rpm/compare/master...cow.diff
 Provides: rpm(pr1470)
+Patch9992: https://github.com/chantra/rpm/compare/cow...cow_signvalidation.diff
+Provides: rpm(pr1470_1)
 Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
@@ -724,6 +726,7 @@ make check || cat tests/rpmtests.log
 
 %files plugin-reflink
 %{_bindir}/rpm2extents
+%{_bindir}/rpm2extents_dump
 %{_libdir}/rpm-plugins/reflink.so
 
 %files plugin-measure
