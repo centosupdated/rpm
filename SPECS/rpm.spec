@@ -44,7 +44,7 @@
 Summary: The RPM package management system
 Name: rpm
 Version: %{rpmver}
-Release: %{?snapver:0.%{snapver}.}%{rel}%{?dist}
+Release: %{?snapver:0.%{snapver}.}%{rel}%{?dist}.2
 Group: System Environment/Base
 Url: http://www.rpm.org/
 Source0: http://ftp.rpm.org/releases/%{srcdir}/%{name}-%{srcver}.tar.bz2
@@ -109,6 +109,7 @@ Patch154: rpm-4.14.3-more-careful-sig-hdr-copy.patch
 Patch156: rpm-4.14.3-hdrblobInit-add-bounds-check.patch
 Patch157: rpm-4.14.3-add-read-only-support-for-sqlite.patch
 Patch158: rpm-4.14.3-imp-covscan-fixes.patch
+Patch159: rpm-4.14.3-validate-and-require-subkey-binding-sigs.patch
 
 # Python 3 string API sanity
 Patch500: 0001-In-Python-3-return-all-our-string-data-as-surrogate-.patch
@@ -689,6 +690,13 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Jan 10 2022 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-19.2
+- Address covscan issues in binding sigs validation patch (#2022537)
+
+* Thu Jan 06 2022 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-19.1
+- Validate and require subkey binding sigs on PGP pubkeys (#2022537)
+- Fixes CVE-2021-3521
+
 * Wed Oct 06 2021 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-19
 - Unbreak in-tree kmod strip by reverting brp-strip fix (#1967291)
 
