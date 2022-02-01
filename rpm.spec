@@ -137,6 +137,8 @@ Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-f
 Patch9989: 1534.patch
 Patch9991: https://github.com/chantra/rpm/compare/master...cow.diff
 Provides: rpm(pr1470)
+Patch9992: https://github.com/chantra/rpm/compare/cow...cow_signvalidation.diff
+Provides: rpm(pr1470_1)
 Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
@@ -622,6 +624,7 @@ fi
 
 %files plugin-reflink
 %{_bindir}/rpm2extents
+%{_bindir}/rpm2extents_dump
 %{_libdir}/rpm-plugins/reflink.so
 
 %files plugin-prioreset
@@ -697,6 +700,7 @@ fi
 - Added fsverity backport
 - Added measure plugin support
 - Apply GH1534 in preparation of RPM cow patch
+- Add support for RPM CoW
 
 * Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11
 - Fix IMA signature lengths assumed constant, take III (#2018937)
