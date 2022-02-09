@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 21.2
+%global rel 21.3
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -793,6 +793,10 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Feb 08 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.3
+- Sync with latest CoW patch
+- Fix issue where files were created before their parent directory
+
 * Tue Feb 01 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.2
 - Include PR1534
 - Rebase PR1470 on top of PR1534
