@@ -192,6 +192,10 @@ Patch1982: 0033-Enable-fsverity-in-CI.patch
 Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
 %endif
 
+%if %{with ndb}
+Patch9000: ndb_default.patch
+%endif
+
 Patch9989: 1534.patch
 Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
