@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 10
+%global rel 11
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -80,6 +80,8 @@ Patch108: rpm-4.16.1.3-validate-and-require-subkey-binding-sigs.patch
 Patch109: rpm-4.16.1.3-bump-rpmdb-cookie-hash-to-SHA256-for-FIPS.patch
 Patch110: rpm-4.16.1.3-add-path-query-option.patch
 Patch111: rpm-4.16.1.3-skip-recorded-symlinks-in-setperms.patch
+Patch112: rpm-4.16.1.3-fix-regression-reading-rpm-v3-pkgs.patch
+Patch113: rpm-4.16.1.3-fix-spurious-transfiletriggerpostun-execution.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -609,6 +611,11 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11
+- Fix IMA signature lengths assumed constant, take III (#2018937)
+- Fix regression reading rpm v3 and other rare packages (#2037186)
+- Fix spurious %transfiletriggerpostun execution (#2023692)
+
 * Mon Jan 31 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-10
 - Address covscan issues in binding sigs validation patch (#1943724)
 - Bump hash for rpmdb cookie to SHA256 for FIPS (#2048455)
@@ -616,7 +623,7 @@ fi
 - Skip recorded symlinks in --setperms (#2025906)
 
 * Mon Dec 13 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-9
-- Fix-up IMA signature lengths patch (#2018937)
+- Fix IMA signature lengths assumed constant, take II (#2018937)
 
 * Thu Dec 09 2021 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-8
 - Support hash v8 databases from BDB < 4.6 (#1965147)
