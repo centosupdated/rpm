@@ -194,6 +194,8 @@ Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-f
 
 %if %{with ndb}
 Patch9000: ndb_default.patch
+# GH#1040
+Patch9001: ndb_query_ro_media.patch
 %endif
 
 Patch9989: 1534.patch
