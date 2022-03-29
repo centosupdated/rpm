@@ -198,13 +198,44 @@ Patch9000: ndb_default.patch
 Patch9001: ndb_query_ro_media.patch
 %endif
 
-Patch9989: 1534.patch
-Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
+Patch9800: 1534.patch
+Patch9801: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
-Patch9991: https://github.com/chantra/rpm/compare/master...cow.diff
+
+# Copy-on-Write
+Patch9901: 0001-RPM-with-Copy-on-Write.patch
+Patch9902: 0002-Remove-use-of-bool-type-for-consistency.patch
+Patch9903: 0003-Match-formatting-style-of-existing-code.patch
+Patch9904: 0004-Fix-printf-formatting-in-reflink.c.patch
+Patch9905: 0005-tests-rpm2extents-Add-basic-tests-for-rpm2extents.patch
+Patch9906: 0006-rpm2extents-verify-package-signature-during-transcod.patch
+Patch9907: 0007-rpm2extents-write-RC-and-output-to-transcodedfile-me.patch
+Patch9908: 0008-rpm2extents-Add-script-to-troubleshoot-transcoded-fi.patch
+Patch9909: 0009-rpm2extents-Add-test-verifying-RC-code-and-signature.patch
+Patch9910: 0010-rpm2extents-Make-rpmkeys-support-reading-metadata-fr.patch
+Patch9911: 0011-rpm2extents-Perform-digest-computation-within-the-va.patch
+Patch9912: 0012-rpmextents-Create-an-internal-library-to-make-rpmext.patch
+Patch9913: 0013-plugin-add-plugin_fsm_file_install_func-plugin-hook.patch
+Patch9914: 0014-fsm-Call-new-rpmpluginsCallFsmFileInstall-in-rpmPack.patch
+Patch9915: 0015-reflink-use-reflink_fsm_file_install-hook-instead-of.patch
+Patch9916: 0016-test-new-runroot_plugins-function-to-run-command-in-.patch
+Patch9917: 0017-test-Add-test-installing-an-RPM-with-reflink-plugin.patch
+Patch9918: 0018-plugin-add-rpmpluginsCallFsmFileArchiveReader.patch
+Patch9919: 0019-reflink-use-rpmpluginsCallFsmFileArchiveReader-to-pr.patch
+Patch9920: 0020-reflink-tests-Can-install-standard-RPM-with-reflink.patch
+Patch9921: 0021-tests-Fix-tests-AT_KEYWORDS-usage.patch
+Patch9922: 0022-reflink-fix-support-for-hardlinks.patch
+Patch9923: 0023-rpm2extents-Improve-logging.patch
+Patch9924: 0024-rpm2extents-create-footer-struct-and-helpers.patch
+Patch9925: 0025-extents-move-more-functions-helpers-behind-rpmextent.patch
+Patch9926: 0026-fix-integer-underflow-in-vfyFDCb.patch
+Patch9927: 0027-rpmchecksig-Refactor-rpmpkgVerifySigs-with-custom-ve.patch
+Patch9928: 0028-reflink-remove-requirement-for-executable-stack-flag.patch
+Patch9929: 0029-extentsVerifySigs-Make-it-optional-to-print-the-sign.patch
+Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
 Provides: rpm(pr1470)
-Patch9992: https://github.com/chantra/rpm/compare/cow...cow_signvalidation.diff
 Provides: rpm(pr1470_1)
+
 Patch9999: measure.patch
 
 # Partially GPL/LGPL dual-licensed and some bits with BSD
@@ -802,6 +833,7 @@ make check || cat tests/rpmtests.log
 * Fri Mar 25 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.6
 - Make `rpm -i` work without `--nodigest`
 - Remove need of executable stack for reflink plugin
+- Split RPM CoW diffs in individual patches
 
 * Fri Mar 04 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-21.5
 - Backport GH#1040 to allow ndb DB query on read-only FS
