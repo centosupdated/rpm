@@ -15,6 +15,16 @@
 %bcond_without libarchive
 # build with libimaevm.so
 %bcond_without libimaevm
+%ifarch aarch64 ppc64le
+# no fsverity on RHEL based aarch64 or ppc64le
+# due to PAGESIZE == 64k
+# https://pagure.io/centos-sig-hyperscale/package-bugs/issue/8
+# build without libfsverity.so
+%bcond_with libfsverity
+%else
+# build with libfsverity.so
+%bcond_without libfsverity
+%endif
 # build with zstd support?
 %bcond_without zstd
 # build with ndb backend?
@@ -32,7 +42,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 11.1
+%global rel 11.3
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -105,6 +115,68 @@ Patch916: 0006-debugedit-Handle-DWARF-5-debug_line-and-debug_line_s.patch
 # Downstream-only patches
 Patch1000: rpm-4.16.1.3-hashtab-use-after-free-fix.patch
 
+# fsverity support
+%if %{with libfsverity}
+Patch1964: 0015-rpmsign-RPMSIGN_FLAG_IMA-is-already-set.patch
+Patch1965: 0016-Add-basic-autoconf-and-framework-for-fsverity-suppor.patch
+Patch1966: 0017-rpmsign-Add-helper-to-indicate-file-signing-enabled.patch
+Patch1967: 0018-rpmsign-Handle-certpath-for-signing-certificate.patch
+Patch1968: 0019-Implement-rpmSignVerity.patch
+Patch1969: 0020-Introduce-base2bin-a-helper-to-convert-tag-array-of-.patch
+Patch1970: 0021-rpmsignverity-Add-verity-signature-headers-to-the-pa.patch
+Patch1971: 0022-rpmSignVerity-Generate-signatures-for-files-not-pres.patch
+Patch1972: 0023-Process-verity-tag-on-package-read.patch
+Patch1973: 0024-Generate-a-zero-length-signature-for-symlinks.patch
+Patch1974: 0025-rpmsignverity.c-Clean-up-debug-logging.patch
+Patch1975: 0026-fsverity-add-tag-for-fsverity-algorithm.patch
+Patch1976: 0027-plugins-fsverity-Install-fsverity-signatures.patch
+Patch1977: 0028-fsverity-plugin-Use-tag-for-algorithm.patch
+Patch1978: 0029-Add-fsverity-tags-to-rpmgeneral.at.patch
+Patch1979: 0030-Add-delfilesign-flag-to-delete-IMA-and-fsverity-file.patch
+Patch1980: 0031-Update-man-page-for-rpmsign.patch
+Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
+Patch1982: 0033-Enable-fsverity-in-CI.patch
+Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
+%endif
+
+Patch9800: 1534.patch
+
+# Copy-on-Write
+Patch9901: 0001-RPM-with-Copy-on-Write.patch
+Patch9902: 0002-Remove-use-of-bool-type-for-consistency.patch
+Patch9903: 0003-Match-formatting-style-of-existing-code.patch
+Patch9904: 0004-Fix-printf-formatting-in-reflink.c.patch
+Patch9905: 0005-tests-rpm2extents-Add-basic-tests-for-rpm2extents.patch
+Patch9906: 0006-rpm2extents-verify-package-signature-during-transcod.patch
+Patch9907: 0007-rpm2extents-write-RC-and-output-to-transcodedfile-me.patch
+Patch9908: 0008-rpm2extents-Add-script-to-troubleshoot-transcoded-fi.patch
+Patch9909: 0009-rpm2extents-Add-test-verifying-RC-code-and-signature.patch
+Patch9910: 0010-rpm2extents-Make-rpmkeys-support-reading-metadata-fr.patch
+Patch9911: 0011-rpm2extents-Perform-digest-computation-within-the-va.patch
+Patch9912: 0012-rpmextents-Create-an-internal-library-to-make-rpmext.patch
+Patch9913: 0013-plugin-add-plugin_fsm_file_install_func-plugin-hook.patch
+Patch9914: 0014-fsm-Call-new-rpmpluginsCallFsmFileInstall-in-rpmPack.patch
+Patch9915: 0015-reflink-use-reflink_fsm_file_install-hook-instead-of.patch
+Patch9916: 0016-test-new-runroot_plugins-function-to-run-command-in-.patch
+Patch9917: 0017-test-Add-test-installing-an-RPM-with-reflink-plugin.patch
+Patch9918: 0018-plugin-add-rpmpluginsCallFsmFileArchiveReader.patch
+Patch9919: 0019-reflink-use-rpmpluginsCallFsmFileArchiveReader-to-pr.patch
+Patch9920: 0020-reflink-tests-Can-install-standard-RPM-with-reflink.patch
+Patch9921: 0021-tests-Fix-tests-AT_KEYWORDS-usage.patch
+Patch9922: 0022-reflink-fix-support-for-hardlinks.patch
+Patch9923: 0023-rpm2extents-Improve-logging.patch
+Patch9924: 0024-rpm2extents-create-footer-struct-and-helpers.patch
+Patch9925: 0025-extents-move-more-functions-helpers-behind-rpmextent.patch
+Patch9926: 0026-fix-integer-underflow-in-vfyFDCb.patch
+Patch9927: 0027-rpmchecksig-Refactor-rpmpkgVerifySigs-with-custom-ve.patch
+Patch9928: 0028-reflink-remove-requirement-for-executable-stack-flag.patch
+Patch9929: 0029-extentsVerifySigs-Make-it-optional-to-print-the-sign.patch
+Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
+Provides: rpm(pr1470)
+Provides: rpm(pr1470_1)
+
+Patch9999: measure.patch
+
 # Partially GPL/LGPL dual-licensed and some bits with BSD
 # SourceLicense: (GPLv2+ and LGPLv2+ with exceptions) and BSD
 License: GPLv2+
@@ -164,6 +236,10 @@ BuildRequires: audit-libs-devel
 
 %if %{with libimaevm}
 BuildRequires: ima-evm-utils-devel >= 1.0
+%endif
+
+%if %{with libfsverity}
+BuildRequires: fsverity-utils-devel >= 1.4
 %endif
 
 # For the rpmdb migration scriptlet (#2055033)
@@ -318,6 +394,17 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %description plugin-ima
 %{summary}.
 
+%if %{with libfsverity}
+%package plugin-fsverity
+Summary: Rpm plugin fsverity file signatures
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-fsverity
+%{summary}
+
+%endif
+
 %package plugin-fapolicyd
 Summary: Rpm plugin for fapolicyd functionality
 Requires: rpm-libs%{_isa} = %{version}-%{release}
@@ -325,6 +412,13 @@ Provides: fapolicyd-plugin
 Obsoletes: fapolicyd-dnf-plugin
 
 %description plugin-fapolicyd
+%{summary}.
+
+%package plugin-reflink
+Summary: Rpm plugin for reflink functionality
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-reflink
 %{summary}.
 
 %package plugin-prioreset
@@ -343,6 +437,14 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 
 %description plugin-audit
 %{summary}.
+
+%package plugin-measure
+Summary: Rpm plugin for measure
+Group: System Environment/Base
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-measure
+Adds measure support
 
 # with plugins
 %endif
@@ -390,6 +492,7 @@ done;
     %{?with_ndb: --enable-ndb} \
     %{!?with_libarchive: --without-archive} \
     %{?with_libimaevm: --with-imaevm} \
+    %{?with_libfsverity: --with-fsverity} \
     %{?with_zstd: --enable-zstd} \
     %{?with_sqlite: --enable-sqlite} \
     %{?with_bdb_ro: --enable-bdb-ro} \
@@ -467,7 +570,7 @@ if [ -d /var/lib/rpm ]; then
     done
 fi
 
-%triggerun -- rpm < 4.16.1.3-11.1
+%triggerun -- rpm < 4.16.1.3-11.3
 # Handle rpmdb migrate service on erasure of old to avoid ordering issues
 if [ -x /usr/bin/systemctl ]; then
     systemctl --no-reload preset rpmdb-migrate ||:
@@ -549,6 +652,11 @@ fi
 %if %{with plugins}
 %dir %{_libdir}/rpm-plugins
 
+%if %{with libfsverity}
+%files plugin-fsverity
+%{_libdir}/rpm-plugins/fsverity.so
+%endif
+
 %files plugin-syslog
 %{_libdir}/rpm-plugins/syslog.so
 %{_mandir}/man8/rpm-plugin-syslog.8*
@@ -569,6 +677,11 @@ fi
 %{_libdir}/rpm-plugins/fapolicyd.so
 %{_mandir}/man8/rpm-plugin-fapolicyd.8*
 
+%files plugin-reflink
+%{_bindir}/rpm2extents
+%{_bindir}/rpm2extents_dump
+%{_libdir}/rpm-plugins/reflink.so
+
 %files plugin-prioreset
 %{_libdir}/rpm-plugins/prioreset.so
 %{_mandir}/man8/rpm-plugin-prioreset.8*
@@ -576,6 +689,9 @@ fi
 %files plugin-audit
 %{_libdir}/rpm-plugins/audit.so
 %{_mandir}/man8/rpm-plugin-audit.8*
+
+%files plugin-measure
+%{_libdir}/rpm-plugins/measure.so
 # with plugins
 %endif
 
@@ -635,9 +751,20 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
-* Thu Mar 03 2022 Neal Gompa <ngompa@centosproject.org> - 4.16.1.3-11.1
+* Sun Apr 03 2022 Neal Gompa <ngompa@centosproject.org> - 4.16.1.3-11.3
 - Migrate rpmdb to /usr/lib/sysimage/rpm
   https://fedoraproject.org/wiki/Changes/RelocateRPMToUsr
+
+* Tue Mar 29 2022 Manu Bretelle <chantra@fb.com> - 4.16.1.3-11.2
+- Make `rpm -i` work without `--nodigest`
+- Remove need of executable stack for reflink plugin
+- Split RPM CoW diffs in individual patches
+
+* Fri Feb 25 2022 Manu Bretelle <chantra@fb.com> - 4.16.1.3-11.1
+- Added fsverity backport
+- Added measure plugin support
+- Apply GH1534 in preparation of RPM cow patch
+- Add support for RPM CoW
 
 * Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11
 - Fix IMA signature lengths assumed constant, take III (#2018937)
