@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 12
+%global rel 13
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -87,6 +87,7 @@ Patch113: rpm-4.16.1.3-fix-spurious-transfiletriggerpostun-execution.patch
 Patch906: rpm-4.7.1-geode-i686.patch
 # Probably to be upstreamed in slightly different form
 Patch907: rpm-4.15.x-ldflags.patch
+Patch908: 0001-Give-error-message-for-failed-PGP-key-import.patch
 
 # Not yet (all) upstream, debugedit DWARF5
 # https://code.wildebeest.org/git/user/mjw/rpm/log/?h=gcc-dwarf5-4.16.1.2
@@ -611,6 +612,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Jun 16 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-13
+- Error message for failed key import (#2069877)
+
 * Tue Apr 05 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-12
 - Fix minor ABI regression in rpmcli.h (#2037352)
 
