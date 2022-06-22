@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 23.1
+%global rel 23.2
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -195,13 +195,12 @@ Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-f
 %endif
 
 %if %{with ndb}
-Patch9000: ndb_default.patch
 # GH#1040
 Patch9001: ndb_query_ro_media.patch
 %endif
 
-Patch9800: 1534.patch
-Patch9801: https://github.com/rpm-software-management/rpm/pull/1381.patch
+Patch9989: 1534.patch
+Patch9990: https://github.com/rpm-software-management/rpm/pull/1381.patch
 Provides: rpm(pr1381)
 
 # Copy-on-Write
@@ -832,6 +831,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Jun 21 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-23.2
+- Revert ndb by default (e62c0500274012ca77817a24814de38944c8abd4)
+
 * Mon May 16 2022 Manu Bretelle <chantra@fb.com> - 4.14.3-23.1
 -  Rebuild for Hyperscale
 
