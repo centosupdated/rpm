@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 15
+%global rel 16
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -82,6 +82,7 @@ Patch110: rpm-4.16.1.3-add-path-query-option.patch
 Patch111: rpm-4.16.1.3-skip-recorded-symlinks-in-setperms.patch
 Patch112: rpm-4.16.1.3-fix-regression-reading-rpm-v3-pkgs.patch
 Patch113: rpm-4.16.1.3-fix-spurious-transfiletriggerpostun-execution.patch
+Patch114: rpm-4.16.1.3-Make-rpm2cpio.sh-more-robust.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -613,6 +614,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Jul 22 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-16
+- Make rpm2cpio.sh more robust (#1983015)
+
 * Thu Jun 30 2022 Nick Clifton  <nickc@redhat.com> - 4.16.1.3-15
 - Pass _find_debuginfo_vendor_opts to the find-debuginfo script.  (#2099617)
 
