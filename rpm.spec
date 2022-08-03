@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 16
+%global rel 17
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -614,7 +614,7 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
-* Fri Jul 22 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-16
+* Wed Aug 03 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-17
 - Make rpm2cpio.sh more robust (#1983015)
 
 * Thu Jun 30 2022 Nick Clifton  <nickc@redhat.com> - 4.16.1.3-15
