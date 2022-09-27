@@ -32,7 +32,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 22
+%global rel 23
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -694,6 +694,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Apr 05 2022 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-23
+- Fix minor ABI regression in rpmcli.h (#1940895)
+
 * Tue Feb 15 2022 Michal Domonkos <mdomonko@redhat.com> - 4.14.3-22
 - Fix spurious %transfiletriggerpostun execution (#2023693)
 - Skip recorded symlinks in --setperms (#1900662)
