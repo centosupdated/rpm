@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 18
+%global rel 19
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -615,6 +615,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Oct 21 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-19
+- Bump release for rebuild
+
 * Fri Sep 23 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-18
 - Make write() nonblocking in fapolicyd plugin (#2111251)
 
