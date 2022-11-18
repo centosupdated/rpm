@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 20
+%global rel 21
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -90,6 +90,7 @@ Patch118: rpm-4.16.1.3-caret-query2.patch
 Patch119: rpm-4.18-libselinux-log.patch
 Patch120: rpm-4.16.1.3-rpm2archive-error-handling.patch
 Patch121: rpm-4.16.1.3-rpm2archive-nocompression.patch
+Patch122: rpm-4.16.1.3-Support-long-languages-names-for-QT.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -623,6 +624,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Nov 18 2022 Yaakov Selkowitz <yselkowi@redhat.com> - 4.16.1.3-21
+- Support long language names for QT (#2144005)
+
 * Mon Nov 07 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-20
 - Add bcond macros (#2129060)
 - Fix db queries with carets (#2129468)
