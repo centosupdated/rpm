@@ -837,7 +837,7 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
-* Mon Nov 29 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.14.3-24.2
+* Tue Nov 29 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.14.3-24.2
 - Backport support for multi-threaded zstd compression
 
 * Sat Oct 29 2022 Richard Phibel <richardphibel@fb.com> - 4.14.3-24.1
