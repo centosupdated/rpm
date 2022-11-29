@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 24.1
+%global rel 24.2
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -156,6 +156,11 @@ Patch1000: disable-python-extra.patch
 Patch1001: compile-with-Platform-Python-binary-where-relevant.patch
 # make unversioned %%__python an error unless explicitly overridden
 Patch1002: rpm-4.14.2-unversioned-python.patch
+
+%if %{with zstd}
+# multithreaded zstd compression
+Patch1003: rpm-4.14.3-backport-multithreaded-zstd.patch
+%endif
 
 # fsverity support
 %if %{with libfsverity}
@@ -383,7 +388,7 @@ Requires: elfutils >= 0.128 binutils
 Requires: findutils sed grep gawk diffutils file patch >= 2.5
 Requires: tar unzip gzip bzip2 cpio xz
 %if %{with zstd}
-Requires: zstd
+Requires: zstd >= 1.3.8
 %endif
 Requires: pkgconfig >= 1:0.24
 Requires: /usr/bin/gdb-add-index
@@ -832,6 +837,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Mon Nov 29 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.14.3-24.2
+- Backport support for multi-threaded zstd compression
+
 * Sat Oct 29 2022 Richard Phibel <richardphibel@fb.com> - 4.14.3-24.1
 - Merge upstream changes for Hyperscale
 
