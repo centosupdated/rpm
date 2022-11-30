@@ -42,7 +42,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 19.1
+%global rel 19.2
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -181,6 +181,8 @@ Patch9927: 0027-rpmchecksig-Refactor-rpmpkgVerifySigs-with-custom-ve.patch
 Patch9928: 0028-reflink-remove-requirement-for-executable-stack-flag.patch
 Patch9929: 0029-extentsVerifySigs-Make-it-optional-to-print-the-sign.patch
 Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
+Patch9931: 0031-rpmcow-denylist.patch
+Patch9932: 0032-rpmcow-workaround.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -812,6 +814,9 @@ fi
 %{_datadir}/selinux/packages/rpm_hs.pp.bz2
 
 %changelog
+* Wed Nov 30 2022 Richard Phibel <richardphibel@meta.com> - 4.16.1.3-19.2
+- Add deny list support and workaround for RPM CoW
+
 * Sat Oct 29 2022 Richard Phibel <richardphibel@fb.com> - 4.16.1.3-19.1
 - Merge upstream changes for Hyperscale
 
