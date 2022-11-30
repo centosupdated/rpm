@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 24.2
+%global rel 24.3
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -240,6 +240,8 @@ Patch9927: 0027-rpmchecksig-Refactor-rpmpkgVerifySigs-with-custom-ve.patch
 Patch9928: 0028-reflink-remove-requirement-for-executable-stack-flag.patch
 Patch9929: 0029-extentsVerifySigs-Make-it-optional-to-print-the-sign.patch
 Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
+Patch9931: 0031-rpmcow-denylist.patch
+Patch9932: 0032-rpmcow-workaround.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -837,6 +839,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Nov 30 2022 Richard Phibel <richardphibel@meta.com> - 4.14.3-24.3
+- Add deny list support and workaround for RPM CoW
+
 * Tue Nov 29 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.14.3-24.2
 - Backport support for multi-threaded zstd compression
 
