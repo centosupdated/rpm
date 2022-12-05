@@ -442,6 +442,8 @@ find $RPM_BUILD_ROOT -name "*.la"|xargs rm -f
 rm -f $RPM_BUILD_ROOT/%{rpmhome}/{perldeps.pl,perl.*,pythond*}
 rm -f $RPM_BUILD_ROOT/%{_fileattrsdir}/{perl*,python*}
 rm -rf $RPM_BUILD_ROOT/var/tmp
+# This is installed by mistake by setup.py
+rm -f $RPM_BUILD_ROOT/usr/lib*/python*/site-packages/rpm/_rpm.so
 
 %if %{with check}
 %check
@@ -621,6 +623,7 @@ fi
 * Mon Nov 07 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-20
 - Add bcond macros (#2129060)
 - Fix db queries with carets (#2129468)
+- Remove spurious Python rpm module (#2135731)
 
 * Fri Oct 21 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-19
 - Bump release for rebuild
