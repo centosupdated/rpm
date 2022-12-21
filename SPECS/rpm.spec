@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 25.1
+%global rel 26.1
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -127,6 +127,8 @@ Patch163: rpm-4.14.3-skip-recorded-symlinks-in-setperms.patch
 Patch164: rpm-4.14.3-fapolicyd-make-write-nonblocking.patch
 Patch165: rpm-4.16.1.3-rpm2archive-error-handling.patch
 Patch166: rpm-4.14.3-rpm2archive-nocompression.patch
+Patch167: rpm-4.14.3-rpm2archive-parse-popt-options.patch
+Patch168: rpm-4.14.3-rpm2archive-Don-t-print-usage.patch
 
 # Python 3 string API sanity
 Patch500: 0001-In-Python-3-return-all-our-string-data-as-surrogate-.patch
@@ -841,11 +843,14 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
-* Fri Dec 16 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.14.3-25.1
+* Wed Dec 21 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.14.3-26.1
 - Merge upstream changes for Hyperscale
 
-* Mon Dec 05 2022 Florian Festi <ffesti@redhat.com> - 4.14.3-25
+* Mon Dec 19 2022 Florian Festi <ffesti@redhat.com> - 4.14.4-26
 - Add --nocompression to rpm2archive (#2129345)
+
+* Fri Dec 16 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.14.3-25.1
+- Merge upstream changes for Hyperscale
 
 * Wed Nov 30 2022 Richard Phibel <richardphibel@meta.com> - 4.14.3-24.3
 - Add deny list support and workaround for RPM CoW
