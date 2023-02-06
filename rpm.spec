@@ -42,7 +42,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 22.1
+%global rel 22.2
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -132,6 +132,9 @@ Patch916: 0006-debugedit-Handle-DWARF-5-debug_line-and-debug_line_s.patch
 # Downstream-only patches
 Patch1000: rpm-4.16.1.3-hashtab-use-after-free-fix.patch
 Patch1001: rpm-4.16.1.3-find_debuginfo_vendor_opts.patch
+%if %{with zstd}
+Patch1002: rpm-4.16.1.3-backport-multithreaded-zstd.patch
+%endif
 
 # fsverity support
 %if %{with libfsverity}
@@ -329,7 +332,7 @@ Requires: elfutils >= 0.128 binutils
 Requires: findutils sed grep gawk diffutils file patch >= 2.5
 Requires: tar unzip gzip bzip2 cpio xz
 %if %{with zstd}
-Requires: zstd
+Requires: zstd >= 1.3.8
 %endif
 Requires: pkgconfig >= 1:0.24
 Requires: /usr/bin/gdb-add-index
@@ -825,6 +828,9 @@ fi
 %{_datadir}/selinux/packages/rpm_hs.pp.bz2
 
 %changelog
+* Mon Feb 06 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.16.1.3-22.2
+- Backport multi-threaded zstd for Hyperscale
+
 * Tue Dec 20 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.16.1.3-22.1
 - Merge upstream changes for Hyperscale
 
