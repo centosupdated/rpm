@@ -42,7 +42,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 22.2
+%global rel 22.3
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -69,11 +69,6 @@ Source10: rpmdb-rebuild.service
 
 Source20: rpmdb-migrate.service
 Source21: rpmdb_migrate
-
-# Needed for selinux subpackage
-Source100: Makefile.selinux
-Source101: rpm_hs.te
-Source102: rpm_hs.fc
 
 # Set rpmdb path to /usr/lib/sysimage/rpm
 Patch0: rpm-4.16.x-rpm_dbpath.patch
@@ -270,8 +265,9 @@ Requires(pre): coreutils
 Requires(pre): findutils
 Requires(pre): sed
 
-# Force the SELinux module to be installed if SELinux policy is installed
-Requires:      (%{name}-selinux = %{version}-%{release} if selinux-policy)
+# We don't need a custom policy anymore
+Provides:      %{name}-selinux = %{name}-%{version}
+Obsoletes:     %{name}-selinux < 4.16.1.3-22.3
 
 %description
 The RPM Package Manager (RPM) is a powerful command line driven
@@ -475,24 +471,6 @@ Adds measure support
 # with plugins
 %endif
 
-%package selinux
-Summary:        SELinux module for rpm
-BuildArch:      noarch
-BuildRequires:  bzip2
-BuildRequires:  make
-BuildRequires:  selinux-policy
-BuildRequires:  selinux-policy-devel
-Requires(post): selinux-policy-base >= %{_selinux_policy_version}
-Requires(post): policycoreutils
-Requires(post): policycoreutils-python-utils
-Requires(pre):  libselinux-utils
-Requires(post): libselinux-utils
-
-%description selinux
-This package provides the SELinux policy module to ensure rpm
-runs properly under an environment with SELinux enabled.
-
-
 %prep
 %autosetup -n rpm-%{srcver} %{?with_int_bdb:-a 1} -p1
 
@@ -504,10 +482,6 @@ ln -s db-%{bdbver} db
 %if %{with sqlite}
 sed -i -e "/_db_backend/ s/ bdb/ sqlite/g" macros.in
 %endif
-
-# SELinux policy files
-mkdir selinux-policy
-cp %{SOURCE100} %{SOURCE101} %{SOURCE102} selinux-policy
 
 %build
 %set_build_flags
@@ -554,10 +528,6 @@ pushd python
 %py3_build
 popd
 
-pushd selinux-policy
-%{__make} -f Makefile.selinux SHARE="%{_datadir}" TARGETS="rpm_hs"
-popd
-
 %install
 %make_install
 
@@ -566,9 +536,6 @@ popd
 pushd python
 %py3_install
 popd
-
-install -d -p %{buildroot}%{_datadir}/selinux/packages
-install -p -m 0644 selinux-policy/rpm_hs.pp.bz2 %{buildroot}%{_datadir}/selinux/packages
 
 mkdir -p $RPM_BUILD_ROOT%{_unitdir}
 install -m 644 %{SOURCE10} $RPM_BUILD_ROOT/%{_unitdir}
@@ -636,23 +603,6 @@ fi
 %posttrans
 if [ -d /var/lib/rpm ]; then
     touch /var/lib/rpm/.migratedb
-fi
-
-%pre selinux
-%selinux_relabel_pre
-
-%post selinux
-%selinux_modules_install %{_datadir}/selinux/packages/rpm_hs.pp.bz2
-%selinux_relabel_post
-
-%posttrans selinux
-%selinux_relabel_post
-
-%postun selinux
-%selinux_modules_uninstall rpm_hs
-
-if [ $1 -eq 0 ]; then
-    %selinux_relabel_post
 fi
 
 %files -f rpm.lang
@@ -824,11 +774,11 @@ fi
 %license COPYING
 %doc doc/librpm/html/*
 
-%files selinux
-%{_datadir}/selinux/packages/rpm_hs.pp.bz2
-
 %changelog
-* Mon Feb 06 2022 Aleksandr Kazakov <alexkazakov@meta.com> - 4.16.1.3-22.2
+* Sat Feb 11 2023 Davide Cavalca <dcavalca@centosproject.org> - 4.16.1.3-22.3
+- Drop our selinux policy as it's been subsumed by the main one
+
+* Mon Feb 06 2023 Aleksandr Kazakov <alexkazakov@meta.com> - 4.16.1.3-22.2
 - Backport multi-threaded zstd for Hyperscale
 
 * Tue Dec 20 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.16.1.3-22.1
