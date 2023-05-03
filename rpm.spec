@@ -100,6 +100,7 @@ Patch906: rpm-4.7.1-geode-i686.patch
 # Probably to be upstreamed in slightly different form
 Patch907: rpm-4.15.x-ldflags.patch
 Patch908: 0001-Give-warning-on-not-supported-hash-for-RSA-keys.patch
+Patch909: rpm-4.16.1.3-external-debugedit.patch
 
 # Not yet (all) upstream, debugedit DWARF5
 # https://code.wildebeest.org/git/user/mjw/rpm/log/?h=gcc-dwarf5-4.16.1.2
@@ -128,7 +129,7 @@ BuildRequires: libdb-devel
 %endif
 
 %if %{with check}
-BuildRequires: fakechroot gnupg2
+BuildRequires: fakechroot gnupg2 debugedit
 %endif
 
 # XXX generally assumed to be installed but make it explicit as rpm
@@ -245,6 +246,7 @@ Suggests: gdb-minimal
 # "just work" while allowing for alternatives, depend on a virtual
 # provide, typically coming from redhat-rpm-config.
 Requires: system-rpm-config
+Requires: debugedit
 
 %description build
 The rpm-build package contains the scripts and executable programs
@@ -415,6 +417,12 @@ popd
 pushd python
 %py3_install
 popd
+
+# replace in-tree debugedit with upstream one
+rm $RPM_BUILD_ROOT/%{rpmhome}/debugedit
+rm $RPM_BUILD_ROOT/%{rpmhome}/find-debuginfo.sh
+ln -s ../../bin/debugedit $RPM_BUILD_ROOT/%{rpmhome}/debugedit
+ln -s ../../bin/find-debuginfo $RPM_BUILD_ROOT/%{rpmhome}/find-debuginfo.sh
 
 mkdir -p $RPM_BUILD_ROOT%{_unitdir}
 install -m 644 %{SOURCE10} $RPM_BUILD_ROOT/%{_unitdir}
@@ -631,6 +639,7 @@ fi
 * Wed May 03 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-23
 - Don't error out on IMA signatures on files not supporting them
   (#2157835, #2157836)
+- Use external find-debug and debugedit (#2166383)
 
 * Mon Dec 19 2022 Florian Festi <ffesti@redhat.com> - 4.16.1.3-22
 - Fix option handling in rpm2archive for #2150804
