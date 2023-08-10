@@ -42,7 +42,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 22.4
+%global rel 22.5
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -191,6 +191,7 @@ Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
 Patch9931: 0031-rpmcow-denylist.patch
 Patch9932: 0032-rpmcow-workaround.patch
 Patch9933: 0033-rpmcow-fix-stack-overflow-in-rpm2extents.patch
+Patch9934: 0034-rpmcow-fix-issue-for-transaction-with-transcoded-and-untranscoded-packages.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -776,6 +777,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Fri Aug 11 2023 Richard Phibel <richardphibel@meta.com> - 4.16.1.3-22.5
+- Fix issue for transaction with transcoded and non-transcoded packages
+
 * Mon May 22 2023 Richard Phibel <richardphibel@meta.com> - 4.16.1.3-22.4
 - Fix stack overflow in rpm2extents and various memory leaks
 
