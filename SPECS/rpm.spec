@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 26.1
+%global rel 26.2
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -246,6 +246,8 @@ Patch9929: 0029-extentsVerifySigs-Make-it-optional-to-print-the-sign.patch
 Patch9930: 0030-rpmcow-Make-rpm-i-install-package-without-the-need-o.patch
 Patch9931: 0031-rpmcow-denylist.patch
 Patch9932: 0032-rpmcow-workaround.patch
+Patch9933: 0033-rpmcow-fix-stack-overflow-in-rpm2extents.patch
+Patch9934: 0034-rpmcow-fix-issue-for-transaction-with-transcoded-and-untranscoded-packages.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -843,6 +845,10 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Aug 17 2023 Richard Phibel <richardphibel@meta.com> - 4.14.3-26.2
+- Fix issue for transaction with transcoded and non-transcoded packages
+- Fix stack overflow in rpm2extents and various memory leaks
+
 * Wed Dec 21 2022 Davide Cavalca <dcavalca@centosproject.org> - 4.14.3-26.1
 - Merge upstream changes for Hyperscale
 
