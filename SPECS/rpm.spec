@@ -42,7 +42,7 @@
 
 %global rpmver 4.14.3
 #global snapver rc2
-%global rel 26.2
+%global rel 26.3
 
 %global srcver %{version}%{?snapver:-%{snapver}}
 %global srcdir %{?snapver:testing}%{!?snapver:%{name}-%(echo %{version} | cut -d'.' -f1-2).x}
@@ -202,6 +202,7 @@ Patch1980: 0031-Update-man-page-for-rpmsign.patch
 Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
 Patch1982: 0033-Enable-fsverity-in-CI.patch
 Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
+Patch1984: 0035-fix-IMA-signature-lengths-assumed-constant.patch
 %endif
 
 %if %{with ndb}
@@ -845,6 +846,9 @@ make check || cat tests/rpmtests.log
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Sep 13 2023 Richard Phibel <richardphibel@meta.com> - 4.14.3-26.3
+- Fix IMA signature lengths assumed constant
+
 * Thu Aug 17 2023 Richard Phibel <richardphibel@meta.com> - 4.14.3-26.2
 - Fix issue for transaction with transcoded and non-transcoded packages
 - Fix stack overflow in rpm2extents and various memory leaks
