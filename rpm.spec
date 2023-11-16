@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 26
+%global rel 27
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -100,6 +100,8 @@ Patch127: 0001-Add-optional-callback-on-directory-changes-during-rp.patch
 Patch128: 0001-Pass-file-descriptor-to-file-prepare-plugin-hook-use.patch
 Patch129: 0001-Swap-over-to-dirfd-basename-based-operation-within-t.patch
 Patch130: 0001-Use-file-state-machine-from-rpm-4.19.patch
+
+Patch131: 0001-Fix-short-circuiting-of-version-strings-in-expressio.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -649,6 +651,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Thu 16 Nov 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-27
+- Fix short circuiting of version strings in expressions (RHEL-15688)
+
 * Fri Nov 10 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-26
 - Backport file handling code from rpm-4.19 to fix CVE-2021-35937,
   CVE-2021-35938 and CVE-2021-35939
