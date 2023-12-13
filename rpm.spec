@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 28
+%global rel 29
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -656,6 +656,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Dec 13 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-29
+- Actually add --verifydb to the man page (RHEL-14591)
+
 * Mon Dec 11 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-28
 - Fix warning if file removal fails
 
