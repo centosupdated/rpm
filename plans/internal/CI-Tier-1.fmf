@@ -1,0 +1,12 @@
+summary: Internal CI-Tier-1 tests plan
+discover:
+  - name: rpm
+    how: fmf
+    filter: 'tag: CI-Tier-1'
+    url: https://pkgs.devel.redhat.com/git/tests/rpm
+execute:
+    how: tmt
+adjust:
+    enabled: false
+    when: distro == centos-stream or distro == fedora
+
