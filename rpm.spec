@@ -27,7 +27,7 @@
 
 %global rpmver 4.19.1.1
 #global snapver rc1
-%global baserelease 1
+%global baserelease 2
 %global sover 10
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -614,6 +614,9 @@ fi
 %doc %{_defaultdocdir}/rpm/API/
 
 %changelog
+* Mon Jun 24 2024 Troy Dawson <tdawson@redhat.com> - 4.19.1.1-2
+- Bump release for June 2024 mass rebuild
+
 * Wed Feb 07 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-1
 - Update to 4.19.1.1 (https://rpm.org/wiki/Releases/4.19.1.1)
 
