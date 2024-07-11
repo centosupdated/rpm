@@ -1,0 +1,12 @@
+diff -up rpm-4.16.1.3/rpmio/rpmpgp.c.orig rpm-4.16.1.3/rpmio/rpmpgp.c
+--- rpm-4.16.1.3/rpmio/rpmpgp.c.orig	2024-07-11 13:20:04.872431485 +0200
++++ rpm-4.16.1.3/rpmio/rpmpgp.c	2024-07-11 13:20:33.828279453 +0200
+@@ -619,7 +619,7 @@ static int pgpPrtSig(pgpTag tag, const u
+ 	p = &v->hashlen[0];
+ 	if (pgpGet(v->hashlen, sizeof(v->hashlen), h + hlen, &plen))
+ 	    return 1;
+-	p += sizeof(v->hashlen);
++	p = h + sizeof(v);
+ 
+ 	if ((p + plen) > (h + hlen))
+ 	    return 1;
