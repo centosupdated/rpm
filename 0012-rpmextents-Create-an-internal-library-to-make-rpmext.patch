@@ -19,7 +19,7 @@ diff --git a/lib/Makefile.am b/lib/Makefile.am
 index 5a1b6ca9b..2f1b3597f 100644
 --- a/lib/Makefile.am
 +++ b/lib/Makefile.am
-@@ -40,7 +40,8 @@ librpm_la_SOURCES = \
+@@ -41,7 +41,8 @@ librpm_la_SOURCES = \
  	rpmscript.h rpmscript.c \
  	rpmchroot.c rpmchroot.h \
  	rpmplugins.c rpmplugins.h rpmplugin.h rpmug.c rpmug.h \

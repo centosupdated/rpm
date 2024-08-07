@@ -15,28 +15,10 @@ this reformat here and now, and future changes will be after this.
 I'm keen to fold the patches together, but for now, I'm trying to keep
 the history of #1470 linear so everyone can follow along.
 ---
- lib/rpmplugins.c  |   6 +-
  plugins/reflink.c | 407 ++++++++++++++++++---------------
  rpm2extents.c     | 562 ++++++++++++++++++++--------------------------
- 3 files changed, 462 insertions(+), 513 deletions(-)
+ 2 files changed, 459 insertions(+), 510 deletions(-)
 
-diff --git a/lib/rpmplugins.c b/lib/rpmplugins.c
-index c5084d398..3da3097af 100644
---- a/lib/rpmplugins.c
-+++ b/lib/rpmplugins.c
-@@ -368,9 +368,9 @@ rpmRC rpmpluginsCallFsmFilePre(rpmPlugins plugins, rpmfi fi, const char *path,
- 		rc = RPMRC_FAIL;
- 	    } else if (hook_rc == RPMRC_PLUGIN_CONTENTS && rc != RPMRC_FAIL) {
- 		if (rc == RPMRC_PLUGIN_CONTENTS) {
--		    /*
--		    Another plugin already said it'd handle contents. It's undefined how
--		    these would combine, so treat this as a failure condition.
-+		    /* Another plugin already said it'd handle contents. It's
-+		     * undefined how these would combine, so treat this as a
-+		     * failure condition.
- 		    */
- 		    rc = RPMRC_FAIL;
- 		} else {
 diff --git a/plugins/reflink.c b/plugins/reflink.c
 index d7f19acd9..9eaa87094 100644
 --- a/plugins/reflink.c

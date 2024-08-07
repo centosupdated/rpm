@@ -4,23 +4,32 @@ Date: Sun, 31 Jan 2021 12:30:33 -0800
 Subject: [PATCH 02/30] Remove use of bool type for consistency
 
 ---
- lib/fsm.c | 9 ++++-----
- 1 file changed, 4 insertions(+), 5 deletions(-)
+ lib/fsm.c | 11 +++++------
+ 1 file changed, 5 insertions(+), 6 deletions(-)
 
 diff --git a/lib/fsm.c b/lib/fsm.c
 index 90193c749..feda3750c 100644
 --- a/lib/fsm.c
 +++ b/lib/fsm.c
 @@ -8,7 +8,6 @@
- 
+ #include <inttypes.h>
  #include <utime.h>
  #include <errno.h>
 -#include <stdbool.h>
- #if WITH_CAP
+ #include <fcntl.h>
+ #ifdef WITH_CAP
  #include <sys/capability.h>
- #endif
-@@ -896,10 +895,10 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
- 
+@@ -56,7 +55,7 @@ struct filedata_s {
+     int stage;
+     int setmeta;
+     int skip;
+-    bool plugin_contents;
++    int plugin_contents;
+     rpmFileAction action;
+     const char *suffix;
+     char *fpath;
+@@ -890,10 +889,10 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+     struct diriter_s di = { -1, -1 };
      Header h = rpmteHeader(te);
      const char *payloadfmt = headerGetString(h, RPMTAG_PAYLOADFORMAT);
 -    bool cpio = true;
@@ -32,14 +41,7 @@ index 90193c749..feda3750c 100644
      }
  
      /* transaction id used for temporary path suffix while installing */
-@@ -927,13 +926,13 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
- 	/* Run fsm file pre hook for all plugins */
- 	rc = rpmpluginsCallFsmFilePre(plugins, fi, fp->fpath,
- 				      fp->sb.st_mode, fp->action);
--	fp->plugin_contents = false;
-+	fp->plugin_contents = 0;
- 	switch (rc) {
- 	case RPMRC_OK:
+@@ -924,7 +923,7 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
  	    setFileState(fs, fx);
  	    break;
  	case RPMRC_PLUGIN_CONTENTS:
@@ -48,6 +50,15 @@ index 90193c749..feda3750c 100644
  	    // reduce reads on cpio to this value. Could be zero if
  	    // this is from a hard link.
  	    rc = RPMRC_OK;
+@@ -986,7 +985,7 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+ 		rc = rpmpluginsCallFsmFilePre(plugins, fi, fp->fpath,
+ 					      fp->sb.st_mode, fp->action);
+ 		if (rc == RPMRC_PLUGIN_CONTENTS) {
+-		    fp->plugin_contents = true;
++		    fp->plugin_contents = 1;
+ 		    rc = RPMRC_OK;
+ 		}
+ 	    }
 -- 
 2.35.1
 

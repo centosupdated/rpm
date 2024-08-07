@@ -1,7 +1,5 @@
 From: Richard Phibel <richardphibel@meta.com>
 
-Subject: RPM with Copy on Write: workaround for corrupt signature header
-
 commit 7976c921f60ec5d20c50c4c702ec5636b39210ba
 Author: Richard Phibel <richardphibel@meta.com>
 Date:   Wed Oct 26 18:57:19 2022 +0200
@@ -14,6 +12,9 @@ Date:   Wed Oct 26 18:57:19 2022 +0200
     unloadImmutableRegion.
 
 Signed-off-by: Richard Phibel <richardphibel@meta.com>
+---
+ rpm2extents.c | 281 +++++++++++++++++++++++++++-----------------------
+ 1 file changed, 153 insertions(+), 128 deletions(-)
 
 diff --git a/rpm2extents.c b/rpm2extents.c
 index 702d3765d76faf618992ca112011d2312d7fcdcc..b641511fff884e3c8fb396f28acbd8e2c736e28a 100644

@@ -13,6 +13,15 @@ Date:   Wed Oct 19 23:05:17 2022 +0200
     specific packages.
 
 Signed-off-by: Richard Phibel <richardphibel@meta.com>
+---
+ build/pack.c         |   2 +-
+ lib/package.c        |   6 +--
+ lib/rpmlead.c        |  43 +++++++++---------
+ lib/rpmlead.h        |  37 +++++++++++++++-
+ rpm2extents.c        | 102 ++++++++++++++++++++++++++++++++-----------
+ sign/rpmgensig.c     |   2 +-
+ tests/rpm2extents.at |  11 +++++
+ 7 files changed, 148 insertions(+), 55 deletions(-)
 
 diff --git a/build/pack.c b/build/pack.c
 index 8d6f74935ebb8a4d65aa2bcb666825a99162be9c..e2f05b6412d3e0d814a1160a0dcdfad5c323a8f8 100644
@@ -31,7 +40,7 @@ diff --git a/lib/package.c b/lib/package.c
 index 90bd0d8a719353e8965c140b40e2dceef80a2ed1..fd41abbf6b4df07afa2caf1c47d9724765ee84e8 100644
 --- a/lib/package.c
 +++ b/lib/package.c
-@@ -412,11 +412,7 @@ rpmRC rpmReadPackageRaw(FD_t fd, Header * sigp, Header * hdrp)
+@@ -410,11 +410,7 @@ rpmRC rpmReadPackageRaw(FD_t fd, Header * sigp, Header * hdrp)
      Header h = NULL;
      Header sigh = NULL;
  
@@ -353,7 +362,7 @@ diff --git a/sign/rpmgensig.c b/sign/rpmgensig.c
 index b4897f1de444080c8dc6c4913b5f33de20796822..d54e254ff41a0441d04fbcf27f26e4809f563b79 100644
 --- a/sign/rpmgensig.c
 +++ b/sign/rpmgensig.c
-@@ -672,7 +672,7 @@ static int rpmSign(const char *rpm, int deleting, int flags)
+@@ -610,7 +610,7 @@ static int rpmSign(const char *rpm, int deleting, int flags)
  	}
  
  	/* Write the lead/signature of the output rpm */

@@ -9,15 +9,15 @@ As the plugin can now be responsible to provide an Archive Reader to
 `RPMTAG_PAYLOADFORMAT` header in memory, removing some special-casing.
 ---
  lib/depends.c     |  2 --
- lib/fsm.c         | 38 +++++++++++++++++++-------------------
+ lib/fsm.c         | 48 ++++++++++++++++++++++++++---------------------
  plugins/reflink.c | 18 +++++++++++++-----
- 3 files changed, 32 insertions(+), 26 deletions(-)
+ 3 files changed, 40 insertions(+), 28 deletions(-)
 
 diff --git a/lib/depends.c b/lib/depends.c
 index 8998afcd3..30234df3d 100644
 --- a/lib/depends.c
 +++ b/lib/depends.c
-@@ -81,8 +81,6 @@ static rpmRC headerCheckPayloadFormat(Header h) {
+@@ -80,8 +80,6 @@ static rpmRC headerCheckPayloadFormat(Header h) {
       */
      if (!payloadfmt) return rc;
  
@@ -30,18 +30,43 @@ diff --git a/lib/fsm.c b/lib/fsm.c
 index 711f553d3..6972602e0 100644
 --- a/lib/fsm.c
 +++ b/lib/fsm.c
-@@ -19,7 +19,6 @@
+@@ -17,7 +17,6 @@
+ #include <rpm/rpmts.h>
+ #include <rpm/rpmlog.h>
+ #include <rpm/rpmmacro.h>
+-#include <rpm/rpmlib.h>
  
  #include "rpmio/rpmio_internal.h"	/* fdInit/FiniDigest */
- #include "lib/fsm.h"
--#include "lib/rpmlib.h"
- #include "lib/rpmte_internal.h"	/* XXX rpmfs */
- #include "lib/rpmplugins.h"	/* rpm plugins hooks */
- #include "lib/rpmug.h"
-@@ -892,14 +891,6 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+ #include "fsm.h"
+@@ -869,6 +868,24 @@ static rpmfi fsmIterFini(rpmfi fi, struct diriter_s *di)
+     return rpmfiFree(fi);
+ }
+ 
++static int fiIterator(rpmPlugins plugins, FD_t payload, rpmfiles files, rpmfi *fi)
++{
++    rpmRC plugin_rc = rpmpluginsCallFsmFileArchiveReader(plugins, payload, files, fi);
++    switch (plugin_rc) {
++	case RPMRC_PLUGIN_CONTENTS:
++	    if (*fi == NULL)
++                return RPMERR_BAD_MAGIC;
++            return RPMRC_OK;
++	case RPMRC_OK:
++	    *fi = rpmfiNewArchiveReader(payload, files, RPMFI_ITER_READ_ARCHIVE);
++	    if (*fi == NULL)
++                return RPMERR_BAD_MAGIC;
++            return RPMRC_OK;
++	default:
++            return RPMRC_FAIL;
++    }
++}
++
+ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+               rpmpsm psm, char ** failedFile)
+ {
+@@ -886,13 +903,6 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
      struct filedata_s *fdata = xcalloc(fc, sizeof(*fdata));
      struct filedata_s *firstlink = NULL;
- 
+     struct diriter_s di = { -1, -1 };
 -    Header h = rpmteHeader(te);
 -    const char *payloadfmt = headerGetString(h, RPMTAG_PAYLOADFORMAT);
 -    int cpio = 1;
@@ -49,60 +74,54 @@ index 711f553d3..6972602e0 100644
 -    if (payloadfmt && rstreq(payloadfmt, "clon")) {
 -	cpio = 0;
 -    }
--
+ 
      /* transaction id used for temporary path suffix while installing */
      rasprintf(&tid, ";%08x", (unsigned)rpmtsGetTid(ts));
- 
-@@ -933,14 +924,24 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+@@ -927,12 +937,9 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
      if (rc)
  	goto exit;
  
 -    if (cpio) {
--	fi = rpmfiNewArchiveReader(payload, files, RPMFI_ITER_READ_ARCHIVE);
--	if (fi == NULL) {
--	    rc = RPMERR_BAD_MAGIC;
--	    goto exit;
--	}
+-	fi = fsmIter(payload, files,
+-		     payload ? RPMFI_ITER_READ_ARCHIVE : RPMFI_ITER_FWD, &di);
 -    } else {
 -	fi = rpmfilesIter(files, RPMFI_ITER_FWD);
-+    rpmRC plugin_rc = rpmpluginsCallFsmFileArchiveReader(plugins, payload, files, &fi);
-+    switch(plugin_rc) {
-+	case RPMRC_PLUGIN_CONTENTS:
-+	    if(fi == NULL) {
-+		rc = RPMERR_BAD_MAGIC;
-+		goto exit;
-+	    }
-+	    rc = RPMRC_OK;
-+	    break;
-+	case RPMRC_OK:
-+	    fi = rpmfiNewArchiveReader(payload, files, RPMFI_ITER_READ_ARCHIVE);
-+	    if (fi == NULL) {
-+		rc = RPMERR_BAD_MAGIC;
-+		goto exit;
-+	    }
-+	    break;
-+	default:
-+	    rc = RPMRC_FAIL;
-     }
+-    }
++    rc = fiIterator(plugins, payload, files, &fi);
++    if (rc)
++        goto exit;
  
-     /* Detect and create directories not explicitly in package. */
-@@ -988,7 +989,7 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
- 	    } else if (S_ISREG(fp->sb.st_mode)) {
- 		if (rc == RPMERR_ENOENT) {
- 		    rc = fsmMkfile(fi, fp, files, psm, nodigest,
--			&firstlink, &firstlinkfile);
-+				   &firstlink, &firstlinkfile);
- 		}
-             } else if (S_ISDIR(fp->sb.st_mode)) {
-                 if (rc == RPMERR_ENOENT) {
-@@ -1096,7 +1097,6 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
-     rpmswAdd(rpmtsOp(ts, RPMTS_OP_DIGEST), fdOp(payload, FDSTAT_DIGEST));
+     if (fi == NULL) {
+         rc = RPMERR_BAD_MAGIC;
+@@ -956,7 +963,7 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+ 	    int mayopen = 0;
+ 	    int fd = -1;
  
- exit:
--    h = headerFree(h);
-     fi = rpmfiFree(fi);
-     Fclose(payload);
-     free(tid);
+-	    if (!cpio && di.dirfd >= 0)
++	    if (di.dirfd >= 0)
+ 		fsmClose(&di.dirfd);
+ 	    rc = ensureDir(plugins, rpmfiDN(fi), 0,
+ 			    (fp->action == FA_CREATE), 0, &di.dirfd);
+@@ -1075,16 +1082,13 @@ setmeta:
+ 	rc = fx;
+ 
+     /* If all went well, commit files to final destination */
+-    if (cpio) {
+-	fi = fsmIter(NULL, files, RPMFI_ITER_FWD, &di);
+-    } else {
+-	fi = rpmfilesIter(files, RPMFI_ITER_FWD);
+-    }
++    fi = fsmIter(NULL, files, RPMFI_ITER_FWD, &di);
++
+     while (!rc && (fx = rpmfiNext(fi)) >= 0) {
+ 	struct filedata_s *fp = &fdata[fx];
+ 
+ 	if (!fp->skip) {
+-	    if (!cpio && di.dirfd >= 0)
++	    if (di.dirfd >= 0)
+ 		fsmClose(&di.dirfd);
+ 	    if (!rc)
+ 		rc = ensureDir(NULL, rpmfiDN(fi), 0, 0, 0, &di.dirfd);
 diff --git a/plugins/reflink.c b/plugins/reflink.c
 index 7dda06d8e..d5e6db27a 100644
 --- a/plugins/reflink.c

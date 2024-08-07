@@ -85,9 +85,10 @@ and other non file types.
 Nothing has been removed, and none of the changes are intended to be
 used externally, so I don't think a soname bump is warranted here.
 ---
+ .gitignore          |   1 +
  Makefile.am         |   6 +-
  lib/depends.c       |   2 +
- lib/fsm.c           |  45 +++-
+ lib/fsm.c           |  61 +++++-
  lib/package.c       |  40 ++++
  lib/rpmlib.h        |   9 +
  lib/rpmplugins.c    |  21 +-
@@ -100,7 +101,7 @@ used externally, so I don't think a soname bump is warranted here.
  rpm2extents.c       | 519 ++++++++++++++++++++++++++++++++++++++++++++
  rpmio/rpmpgp.c      |  10 +
  rpmio/rpmpgp.h      |   9 +
- 15 files changed, 1004 insertions(+), 12 deletions(-)
+ 16 files changed, 1020 insertions(+), 13 deletions(-)
  create mode 100644 plugins/reflink.c
  create mode 100644 rpm2extents.c
 
@@ -108,7 +109,7 @@ diff --git a/Makefile.am b/Makefile.am
 index e5c75d7b4..288668819 100644
 --- a/Makefile.am
 +++ b/Makefile.am
-@@ -99,7 +99,7 @@ pkginclude_HEADERS += build/rpmfc.h
+@@ -106,7 +106,7 @@ pkginclude_HEADERS += build/rpmfc.h
  pkginclude_HEADERS += build/rpmspec.h
  
  
@@ -117,7 +118,7 @@ index e5c75d7b4..288668819 100644
  if WITH_ARCHIVE
  bin_PROGRAMS += 	rpm2archive 
  endif
-@@ -154,6 +154,10 @@ rpm2cpio_SOURCES =	rpm2cpio.c debug.h system.h
+@@ -160,6 +160,10 @@ rpm2cpio_SOURCES =	rpm2cpio.c debug.h system.h
  rpm2cpio_LDADD =	lib/librpm.la rpmio/librpmio.la
  rpm2cpio_LDADD +=	@WITH_POPT_LIB@
  
@@ -132,7 +133,7 @@ diff --git a/lib/depends.c b/lib/depends.c
 index 30234df3d..8998afcd3 100644
 --- a/lib/depends.c
 +++ b/lib/depends.c
-@@ -81,6 +81,8 @@ static rpmRC headerCheckPayloadFormat(Header h) {
+@@ -80,6 +80,8 @@ static rpmRC headerCheckPayloadFormat(Header h) {
       */
      if (!payloadfmt) return rc;
  
@@ -146,33 +147,33 @@ index 935a0a5c6..90193c749 100644
 --- a/lib/fsm.c
 +++ b/lib/fsm.c
 @@ -8,6 +8,7 @@
- 
+ #include <inttypes.h>
  #include <utime.h>
  #include <errno.h>
 +#include <stdbool.h>
- #if WITH_CAP
+ #include <fcntl.h>
+ #ifdef WITH_CAP
  #include <sys/capability.h>
- #endif
-@@ -19,6 +20,7 @@
+@@ -17,6 +18,7 @@
+ #include <rpm/rpmts.h>
+ #include <rpm/rpmlog.h>
+ #include <rpm/rpmmacro.h>
++#include <rpm/rpmlib.h>
  
  #include "rpmio/rpmio_internal.h"	/* fdInit/FiniDigest */
- #include "lib/fsm.h"
-+#include "lib/rpmlib.h"
- #include "lib/rpmte_internal.h"	/* XXX rpmfs */
- #include "lib/rpmplugins.h"	/* rpm plugins hooks */
- #include "lib/rpmug.h"
-@@ -52,6 +54,7 @@ struct filedata_s {
+ #include "fsm.h"
+@@ -54,6 +56,7 @@ struct filedata_s {
      int stage;
      int setmeta;
      int skip;
-+    int plugin_contents;
++    bool plugin_contents;
      rpmFileAction action;
      const char *suffix;
      char *fpath;
-@@ -891,6 +894,14 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+@@ -885,6 +888,13 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
      struct filedata_s *fdata = xcalloc(fc, sizeof(*fdata));
      struct filedata_s *firstlink = NULL;
- 
+     struct diriter_s di = { -1, -1 };
 +    Header h = rpmteHeader(te);
 +    const char *payloadfmt = headerGetString(h, RPMTAG_PAYLOADFORMAT);
 +    bool cpio = true;
@@ -180,21 +181,14 @@ index 935a0a5c6..90193c749 100644
 +    if (payloadfmt && rstreq(payloadfmt, "clon")) {
 +	cpio = false;
 +    }
-+
+ 
      /* transaction id used for temporary path suffix while installing */
      rasprintf(&tid, ";%08x", (unsigned)rpmtsGetTid(ts));
- 
-@@ -911,12 +922,23 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
- 	/* Remap file perms, owner, and group. */
- 	rc = rpmfiStat(fi, 1, &fp->sb);
+@@ -909,7 +919,20 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+ 	fp->setmeta = (fp->skip == 0) &&
+ 		      (fp->sb.st_nlink == 1 || fp->action == FA_TOUCH);
  
 -	setFileState(fs, fx);
- 	fsmDebug(fp->fpath, fp->action, &fp->sb);
- 
- 	/* Run fsm file pre hook for all plugins */
- 	rc = rpmpluginsCallFsmFilePre(plugins, fi, fp->fpath,
- 				      fp->sb.st_mode, fp->action);
-+	fp->plugin_contents = false;
 +	switch (rc) {
 +	case RPMRC_OK:
 +	    setFileState(fs, fx);
@@ -205,57 +199,95 @@ index 935a0a5c6..90193c749 100644
 +	    // this is from a hard link.
 +	    rc = RPMRC_OK;
 +	    break;
++	default:
++	    fp->action = FA_SKIP;
++	    fp->skip = XFA_SKIPPING(fp->action);
 +	}
+ 	fsmDebug(rpmfiDN(fi), fp->fpath, fp->action, &fp->sb);
+ 
  	fp->stage = FILE_PRE;
-     }
-     fi = rpmfiFree(fi);
-@@ -924,10 +946,14 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+@@ -919,8 +942,12 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
      if (rc)
  	goto exit;
  
--    fi = rpmfiNewArchiveReader(payload, files, RPMFI_ITER_READ_ARCHIVE);
--    if (fi == NULL) {
--        rc = RPMERR_BAD_MAGIC;
--        goto exit;
+-    fi = fsmIter(payload, files,
+-		 payload ? RPMFI_ITER_READ_ARCHIVE : RPMFI_ITER_FWD, &di);
 +    if (cpio) {
-+	fi = rpmfiNewArchiveReader(payload, files, RPMFI_ITER_READ_ARCHIVE);
-+	if (fi == NULL) {
-+	    rc = RPMERR_BAD_MAGIC;
-+	    goto exit;
-+	}
++	fi = fsmIter(payload, files,
++		     payload ? RPMFI_ITER_READ_ARCHIVE : RPMFI_ITER_FWD, &di);
 +    } else {
 +	fi = rpmfilesIter(files, RPMFI_ITER_FWD);
-     }
++    }
  
-     /* Detect and create directories not explicitly in package. */
-@@ -969,8 +995,12 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+     if (fi == NULL) {
+         rc = RPMERR_BAD_MAGIC;
+@@ -943,6 +970,9 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+         if (!fp->skip) {
+ 	    int mayopen = 0;
+ 	    int fd = -1;
++
++	    if (!cpio && di.dirfd >= 0)
++		fsmClose(&di.dirfd);
+ 	    rc = ensureDir(plugins, rpmfiDN(fi), 0,
+ 			    (fp->action == FA_CREATE), 0, &di.dirfd);
+ 
+@@ -952,9 +982,14 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
+ 	    }
+ 
+ 	    /* Run fsm file pre hook for all plugins */
+-	    if (!rc)
++	    if (!rc) {
+ 		rc = rpmpluginsCallFsmFilePre(plugins, fi, fp->fpath,
+ 					      fp->sb.st_mode, fp->action);
++		if (rc == RPMRC_PLUGIN_CONTENTS) {
++		    fp->plugin_contents = true;
++		    rc = RPMRC_OK;
++		}
++	    }
+ 	    if (rc)
+ 		goto setmeta; /* for error notification */
+ 
+@@ -984,9 +1019,13 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
  
              if (S_ISREG(fp->sb.st_mode)) {
  		if (rc == RPMERR_ENOENT) {
--		    rc = fsmMkfile(fi, fp, files, psm, nodigest,
--				   &firstlink, &firstlinkfile);
-+		    if(fp->plugin_contents) {
+-		    rc = fsmMkfile(di.dirfd, fi, fp, files, psm, nodigest,
+-				   &firstlink, &firstlinkfile, &di.firstdir,
+-				   &fd);
++		    if (fp->plugin_contents) {
 +			rc = RPMRC_OK;
-+		    }else {
-+			rc = fsmMkfile(fi, fp, files, psm, nodigest,
-+			    &firstlink, &firstlinkfile);
++		    } else {
++			rc = fsmMkfile(di.dirfd, fi, fp, files, psm, nodigest,
++				       &firstlink, &firstlinkfile,
++				       &di.firstdir, &fd);
 +		    }
  		}
              } else if (S_ISDIR(fp->sb.st_mode)) {
                  if (rc == RPMERR_ENOENT) {
-@@ -1078,6 +1108,7 @@ int rpmPackageFilesInstall(rpmts ts, rpmte te, rpmfiles files,
-     rpmswAdd(rpmtsOp(ts, RPMTS_OP_DIGEST), fdOp(payload, FDSTAT_DIGEST));
+@@ -1054,11 +1093,17 @@ setmeta:
+ 	rc = fx;
  
- exit:
-+    h = headerFree(h);
-     fi = rpmfiFree(fi);
-     Fclose(payload);
-     free(tid);
+     /* If all went well, commit files to final destination */
+-    fi = fsmIter(NULL, files, RPMFI_ITER_FWD, &di);
++    if (cpio) {
++	fi = fsmIter(NULL, files, RPMFI_ITER_FWD, &di);
++    } else {
++	fi = rpmfilesIter(files, RPMFI_ITER_FWD);
++    }
+     while (!rc && (fx = rpmfiNext(fi)) >= 0) {
+ 	struct filedata_s *fp = &fdata[fx];
+ 
+ 	if (!fp->skip) {
++	    if (!cpio && di.dirfd >= 0)
++		fsmClose(&di.dirfd);
+ 	    if (!rc)
+ 		rc = ensureDir(NULL, rpmfiDN(fi), 0, 0, 0, &di.dirfd);
+ 
 diff --git a/lib/package.c b/lib/package.c
 index 281275029..90bd0d8a7 100644
 --- a/lib/package.c
 +++ b/lib/package.c
-@@ -404,5 +404,45 @@ exit:
+@@ -402,5 +402,45 @@ exit:
      return rc;
  }
  
@@ -305,7 +337,7 @@ diff --git a/lib/rpmlib.h b/lib/rpmlib.h
 index 0879d04e5..a09ba0daf 100644
 --- a/lib/rpmlib.h
 +++ b/lib/rpmlib.h
-@@ -155,6 +155,15 @@ rpmRC rpmReadHeader(rpmts ts, FD_t fd, Header *hdrp, char ** msg);
+@@ -156,6 +156,15 @@ rpmRC rpmReadHeader(rpmts ts, FD_t fd, Header *hdrp, char ** msg);
  rpmRC rpmReadPackageFile(rpmts ts, FD_t fd,
  		const char * fn, Header * hdrp);
  
@@ -325,16 +357,17 @@ diff --git a/lib/rpmplugins.c b/lib/rpmplugins.c
 index 62d75c4cf..c5084d398 100644
 --- a/lib/rpmplugins.c
 +++ b/lib/rpmplugins.c
-@@ -356,13 +356,28 @@ rpmRC rpmpluginsCallFsmFilePre(rpmPlugins plugins, rpmfi fi, const char *path,
+@@ -364,14 +364,29 @@ rpmRC rpmpluginsCallFsmFilePre(rpmPlugins plugins, rpmfi fi, const char *path,
      plugin_fsm_file_pre_func hookFunc;
      int i;
      rpmRC rc = RPMRC_OK;
 +    rpmRC hook_rc;
+     char *apath = abspath(fi, path);
  
      for (i = 0; i < plugins->count; i++) {
  	rpmPlugin plugin = plugins->plugins[i];
  	RPMPLUGINS_SET_HOOK_FUNC(fsm_file_pre);
--	if (hookFunc && hookFunc(plugin, fi, path, file_mode, op) == RPMRC_FAIL) {
+-	if (hookFunc && hookFunc(plugin, fi, apath, file_mode, op) == RPMRC_FAIL) {
 -	    rpmlog(RPMLOG_ERR, "Plugin %s: hook fsm_file_pre failed\n", plugin->name);
 -	    rc = RPMRC_FAIL;
 +	if (hookFunc) {
@@ -344,9 +377,9 @@ index 62d75c4cf..c5084d398 100644
 +		rc = RPMRC_FAIL;
 +	    } else if (hook_rc == RPMRC_PLUGIN_CONTENTS && rc != RPMRC_FAIL) {
 +		if (rc == RPMRC_PLUGIN_CONTENTS) {
-+		    /*
-+		    Another plugin already said it'd handle contents. It's undefined how
-+		    these would combine, so treat this as a failure condition.
++		    /* Another plugin already said it'd handle contents. It's
++		     * undefined how these would combine, so treat this as a
++		     * failure condition.
 +		    */
 +		    rc = RPMRC_FAIL;
 +		} else {
@@ -356,12 +389,12 @@ index 62d75c4cf..c5084d398 100644
 +	    }
  	}
      }
- 
+     free(apath);
 diff --git a/lib/rpmte.c b/lib/rpmte.c
 index 3663604e7..d43dc41ad 100644
 --- a/lib/rpmte.c
 +++ b/lib/rpmte.c
-@@ -423,6 +423,11 @@ FD_t rpmteSetFd(rpmte te, FD_t fd)
+@@ -421,6 +421,11 @@ FD_t rpmteSetFd(rpmte te, FD_t fd)
      return NULL;
  }
  
@@ -404,7 +437,7 @@ diff --git a/macros.in b/macros.in
 index e90cefa9a..363252b0f 100644
 --- a/macros.in
 +++ b/macros.in
-@@ -1143,6 +1143,7 @@ package or when debugging this package.\
+@@ -1189,6 +1189,7 @@ package or when debugging this package.\
  
  # Transaction plugin macros
  %__plugindir		%{_libdir}/rpm-plugins
@@ -416,7 +449,7 @@ diff --git a/plugins/Makefile.am b/plugins/Makefile.am
 index 3a929d0ce..ad0d3bce7 100644
 --- a/plugins/Makefile.am
 +++ b/plugins/Makefile.am
-@@ -42,6 +42,10 @@ prioreset_la_SOURCES = prioreset.c
+@@ -33,6 +33,10 @@ prioreset_la_SOURCES = prioreset.c
  prioreset_la_LIBADD = $(top_builddir)/lib/librpm.la $(top_builddir)/rpmio/librpmio.la
  plugins_LTLIBRARIES += prioreset.la
  
@@ -1302,7 +1335,7 @@ diff --git a/rpmio/rpmpgp.c b/rpmio/rpmpgp.c
 index 015c15a5c..7b972b4a6 100644
 --- a/rpmio/rpmpgp.c
 +++ b/rpmio/rpmpgp.c
-@@ -283,6 +283,16 @@ int pgpValTok(pgpValTbl vs, const char * s, const char * se)
+@@ -298,6 +298,16 @@ int pgpValTok(pgpValTbl vs, const char * s, const char * se)
      return vs->val;
  }
  

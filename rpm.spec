@@ -15,16 +15,6 @@
 %bcond_without libarchive
 # build with libimaevm.so
 %bcond_without libimaevm
-%ifarch ppc64le
-# no fsverity on RHEL based ppc64le
-# due to PAGESIZE == 64k
-# https://pagure.io/centos-sig-hyperscale/package-bugs/issue/8
-# build without libfsverity.so
-%bcond_with libfsverity
-%else
-# build with libfsverity.so
-%bcond_without libfsverity
-%endif
 # build with zstd support?
 %bcond_without zstd
 # build with ndb backend?
@@ -42,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 25.2
+%global rel 33.1
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -109,6 +99,26 @@ Patch122: rpm-4.16.1.3-Support-long-languages-names-for-QT.patch
 Patch123: rpm-4.14.3-rpm2archive-parse-popt-options.patch
 Patch124: rpm-4.14.3-rpm2archive-Don-t-print-usage.patch
 Patch125: rpm-4.16.1.3-IMA-without-xattr.patch
+# Backport fsm to fix CVEs
+Patch126: 0001-Eliminate-code-duplication-from-rpmfiNext.patch
+Patch127: 0001-Add-optional-callback-on-directory-changes-during-rp.patch
+Patch128: 0001-Pass-file-descriptor-to-file-prepare-plugin-hook-use.patch
+Patch129: 0001-Swap-over-to-dirfd-basename-based-operation-within-t.patch
+Patch130: 0001-Use-file-state-machine-from-rpm-4.19.patch
+Patch131: 0001-Emit-full-paths-for-file-disposition-diagnostics-on-.patch
+Patch132: 0001-Fix-wrong-return-code-on-O_DIRECTORY-open-of-invalid.patch
+Patch133: 0001-Print-full-path-if-file-removal-fails.patch
+Patch134: 0001-Don-t-warn-about-missing-user-group-on-skipped-files.patch
+
+Patch140: 0001-Fix-short-circuiting-of-version-strings-in-expressio.patch
+Patch141: 0001-Fix-a-copy-paste-help-description-of-whatconflicts-R.patch
+Patch142: 0001-Expose-and-document-rpmdb-verifydb-operation.patch
+Patch143: 0001-Don-t-segfault-on-missing-priority-tag.patch
+Patch144: 0001-Use-unsigned-integers-for-buildtime-too-for-Y2K38-sa.patch
+Patch145: 0001-Fix-potential-use-of-uninitialized-pipe-array.patch
+Patch146: 0001-Fix-potential-use-of-uninitialized-pgp-struct.patch
+Patch147: 0001-Add-SourceLicense-tag-to-spec-syntax.patch
+Patch148: 0001-Talk-about-rpmsign-in-the-rpmsign-man-page.patch
 
 # These are not yet upstream
 Patch906: rpm-4.7.1-geode-i686.patch
@@ -130,35 +140,12 @@ Patch916: 0006-debugedit-Handle-DWARF-5-debug_line-and-debug_line_s.patch
 Patch1000: rpm-4.16.1.3-hashtab-use-after-free-fix.patch
 Patch1001: rpm-4.16.1.3-find_debuginfo_vendor_opts.patch
 Patch1002: 0001-Macroize-find-debuginfo-script-location.patch
+Patch1003: 0001-Fix-root-relocation-regression.patch
+Patch1004: 0001-Skip-to-hashed-subpacket-data-directly.patch
+
 %if %{with zstd}
-Patch1003: rpm-4.16.1.3-backport-multithreaded-zstd.patch
+Patch2000: rpm-4.16.1.3-backport-multithreaded-zstd.patch
 %endif
-
-# fsverity support
-%if %{with libfsverity}
-Patch1964: 0015-rpmsign-RPMSIGN_FLAG_IMA-is-already-set.patch
-Patch1965: 0016-Add-basic-autoconf-and-framework-for-fsverity-suppor.patch
-Patch1966: 0017-rpmsign-Add-helper-to-indicate-file-signing-enabled.patch
-Patch1967: 0018-rpmsign-Handle-certpath-for-signing-certificate.patch
-Patch1968: 0019-Implement-rpmSignVerity.patch
-Patch1969: 0020-Introduce-base2bin-a-helper-to-convert-tag-array-of-.patch
-Patch1970: 0021-rpmsignverity-Add-verity-signature-headers-to-the-pa.patch
-Patch1971: 0022-rpmSignVerity-Generate-signatures-for-files-not-pres.patch
-Patch1972: 0023-Process-verity-tag-on-package-read.patch
-Patch1973: 0024-Generate-a-zero-length-signature-for-symlinks.patch
-Patch1974: 0025-rpmsignverity.c-Clean-up-debug-logging.patch
-Patch1975: 0026-fsverity-add-tag-for-fsverity-algorithm.patch
-Patch1976: 0027-plugins-fsverity-Install-fsverity-signatures.patch
-Patch1977: 0028-fsverity-plugin-Use-tag-for-algorithm.patch
-Patch1978: 0029-Add-fsverity-tags-to-rpmgeneral.at.patch
-Patch1979: 0030-Add-delfilesign-flag-to-delete-IMA-and-fsverity-file.patch
-Patch1980: 0031-Update-man-page-for-rpmsign.patch
-Patch1981: 0032-rpmsign-Add-argument-to-specify-algorithm-for-fsveri.patch
-Patch1982: 0033-Enable-fsverity-in-CI.patch
-Patch1983: 0034-rpmsign-Adopting-PKCS11-opaque-keys-support-in-libfsverity-for-fsverity-signatures.patch
-%endif
-
-Patch9800: 1534.patch
 
 # Copy-on-Write
 Patch9901: 0001-RPM-with-Copy-on-Write.patch
@@ -196,6 +183,8 @@ Patch9932: 0032-rpmcow-workaround.patch
 Patch9933: 0033-rpmcow-fix-stack-overflow-in-rpm2extents.patch
 Patch9934: 0034-rpmcow-fix-issue-for-transaction-with-transcoded-and-untranscoded-packages.patch
 Patch9935: 0035-rpmcow-fix-segfault-in-rpm2extents.patch
+Patch9936: 0036-bsearchr_static.patch
+Patch9937: 0037-plugin_path.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -260,10 +249,6 @@ BuildRequires: audit-libs-devel
 
 %if %{with libimaevm}
 BuildRequires: ima-evm-utils-devel >= 1.0
-%endif
-
-%if %{with libfsverity}
-BuildRequires: fsverity-utils-devel >= 1.4
 %endif
 
 # For the rpmdb migration scriptlet (#2055033)
@@ -423,17 +408,6 @@ Requires: rpm-libs%{_isa} = %{version}-%{release}
 %description plugin-ima
 %{summary}.
 
-%if %{with libfsverity}
-%package plugin-fsverity
-Summary: Rpm plugin fsverity file signatures
-Group: System Environment/Base
-Requires: rpm-libs%{_isa} = %{version}-%{release}
-
-%description plugin-fsverity
-%{summary}
-
-%endif
-
 %package plugin-fapolicyd
 Summary: Rpm plugin for fapolicyd functionality
 Requires: rpm-libs%{_isa} = %{version}-%{release}
@@ -521,7 +495,6 @@ done;
     %{?with_ndb: --enable-ndb} \
     %{!?with_libarchive: --without-archive} \
     %{?with_libimaevm: --with-imaevm} \
-    %{?with_libfsverity: --with-fsverity} \
     %{?with_zstd: --enable-zstd} \
     %{?with_sqlite: --enable-sqlite} \
     %{?with_bdb_ro: --enable-bdb-ro} \
@@ -696,11 +669,6 @@ fi
 %if %{with plugins}
 %dir %{_libdir}/rpm-plugins
 
-%if %{with libfsverity}
-%files plugin-fsverity
-%{_libdir}/rpm-plugins/fsverity.so
-%endif
-
 %files plugin-syslog
 %{_libdir}/rpm-plugins/syslog.so
 %{_mandir}/man8/rpm-plugin-syslog.8*
@@ -795,6 +763,49 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Wed Aug 07 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-33.1
+- Port COW over latest Red Hat package
+- Drop the fs-verity patches
+- Patch 1534.patch contained a backport of upstream PR #1534:
+  https://github.com/rpm-software-management/rpm/pull/1534
+  Since the new file state machine was backported in 4.16.1.3-26, drop it
+
+* Mon Aug 05 2024 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-33
+- Fix root relocation regression (RHEL-28967)
+- Don't confuse OpenScanHub with false array overrun (RHEL-22607)
+
+* Fri Jul 12 2024 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-32
+- Revert incorrect fix for false array overrun (RHEL-22607)
+
+* Fri Jul 12 2024 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-31
+- Fix potential use of uninitialized pipe array (RHEL-22604)
+- Fix potential use of uninitialized pgp struct (RHEL-22605)
+- Don't confuse OpenScanHub with false array overrun (RHEL-22607)
+- Add SourceLicense tag to spec syntax (RHEL-28798)
+- Talk about rpmsign in the rpmsign(8) man page (RHEL-40895)
+
+* Mon Jun 03 2024 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-30
+- Don't segfault on missing priority tag (RHEL-35249)
+- Use unsigned integers for buildtime too for Y2K38 safety (RHEL-22602)
+- Rebuild against libimaevm.so.4 (RHEL-32505)
+
+* Wed Dec 13 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-29
+- Actually add --verifydb to the man page (RHEL-14591)
+- Don't warn about missing user/group on skipped files (RHEL-18037)
+
+* Mon Dec 11 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-28
+- Fix warning if file removal fails
+
+* Mon Nov 27 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-27
+- Fix short circuiting of version strings in expressions (RHEL-15688)
+- Fix description of whatconflicts in the man page (RHEL-6303)
+- Expose and document rpmdb --verifydb operation (RHEL-14591)
+- Fixes to the file handling backport
+
+* Fri Nov 10 2023 Florian Festi <ffesti@redhat.com> - 4.16.1.3-26
+- Backport file handling code from rpm-4.19 to fix CVE-2021-35937,
+  CVE-2021-35938 and CVE-2021-35939
+
 * Wed Jul 3 2024 Michal Grzedzicki <mge@meta.com> - 4.16.1.3-25.2
 - Fix segfault in rpm2extents
 
@@ -883,7 +894,6 @@ fi
 * Fri Feb 25 2022 Manu Bretelle <chantra@fb.com> - 4.16.1.3-11.1
 - Added fsverity backport
 - Added measure plugin support
-- Apply GH1534 in preparation of RPM cow patch
 - Add support for RPM CoW
 
 * Mon Feb 14 2022 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-11

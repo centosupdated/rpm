@@ -15,7 +15,7 @@ diff --git a/Makefile.am b/Makefile.am
 index 288668819..96542c8c8 100644
 --- a/Makefile.am
 +++ b/Makefile.am
-@@ -185,7 +185,7 @@ bin_PROGRAMS +=		rpmgraph
+@@ -203,7 +203,7 @@ bin_PROGRAMS +=		rpmgraph
  rpmgraph_SOURCES =	tools/rpmgraph.c
  rpmgraph_LDADD =	lib/librpm.la rpmio/librpmio.la @WITH_POPT_LIB@
  

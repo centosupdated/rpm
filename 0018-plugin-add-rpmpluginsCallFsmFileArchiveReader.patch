@@ -38,7 +38,7 @@ diff --git a/lib/rpmplugins.c b/lib/rpmplugins.c
 index 850a025a0..901af1ac5 100644
 --- a/lib/rpmplugins.c
 +++ b/lib/rpmplugins.c
-@@ -457,4 +457,38 @@ rpmRC rpmpluginsCallFsmFileInstall(rpmPlugins plugins, rpmfi fi,
+@@ -471,4 +471,38 @@ rpmRC rpmpluginsCallFsmFileInstall(rpmPlugins plugins, rpmfi fi,
      return rc;
  }
  
@@ -81,7 +81,7 @@ diff --git a/lib/rpmplugins.h b/lib/rpmplugins.h
 index 5365cf698..88807c53c 100644
 --- a/lib/rpmplugins.h
 +++ b/lib/rpmplugins.h
-@@ -181,7 +181,9 @@ rpmRC rpmpluginsCallFsmFileInstall(rpmPlugins plugins, rpmfi fi,
+@@ -182,7 +182,9 @@ rpmRC rpmpluginsCallFsmFileInstall(rpmPlugins plugins, rpmfi fi,
  				   const char* path, mode_t file_mode,
  				   rpmFsmOp op);
  
