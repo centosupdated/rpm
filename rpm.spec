@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 33.1
+%global rel 34.1
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -763,6 +763,12 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Tue Aug 20 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-34.1
+- Backport fix from upstream
+
+* Tue Aug 13 2024 Michal Domonkos <mdomonko@redhat.com> - 4.16.1.3-34
+- Fix discarded const qualifier in previous patch (RHEL-22607)
+
 * Wed Aug 07 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-33.1
 - Port COW over latest Red Hat package
 - Drop the fs-verity patches
