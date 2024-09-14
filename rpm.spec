@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 34.1
+%global rel 34.2
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -185,6 +185,7 @@ Patch9934: 0034-rpmcow-fix-issue-for-transaction-with-transcoded-and-untranscode
 Patch9935: 0035-rpmcow-fix-segfault-in-rpm2extents.patch
 Patch9936: 0036-bsearchr_static.patch
 Patch9937: 0037-plugin_path.patch
+Patch9938: 0038-reflink-set-metadata-for-hardlinked-files.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -763,6 +764,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Sat Sep 14 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-34.2
+- Fix deduplication error in RPM CoW
+
 * Tue Aug 20 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-34.1
 - Backport fix from upstream
 
