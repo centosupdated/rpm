@@ -27,7 +27,7 @@
 
 %global rpmver 4.19.1.1
 #global snapver rc1
-%global baserelease 5
+%global baserelease 6
 %global sover 10
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -46,7 +46,6 @@ Source10: rpmdb-rebuild.service
 Source20: rpmdb-migrate.service
 Source21: rpmdb_migrate
 
-Source30: macros.rpmsign-sequoia
 Source31: macros.rpmsign-gnupg
 
 Requires: coreutils
@@ -138,7 +137,7 @@ rpm-4.9.90-no-man-dirs.patch
 rpm-4.18.92-disable-sysusers.patch
 rpm-4.18.90-weak-user-group.patch
 
-# We supply gpg/sq config separately, remove gpg stuff from main macros
+# We supply gpg config separately, remove gpg stuff from main macros
 rpm-4.19.1.1-nogpg.patch
 
 # Patches already upstream:
@@ -184,7 +183,7 @@ This package contains the RPM shared libraries for building packages.
 %package sign-libs
 Summary:  Libraries for signing RPM packages
 Requires: rpm-libs%{_isa} = %{version}-%{release}
-Requires(meta): (rpm-sign-gnupg or rpm-sign-sequoia)
+Requires(meta): rpm-sign-gnupg
 
 %description sign-libs
 This package contains the RPM shared libraries for signing packages.
@@ -193,19 +192,9 @@ This package contains the RPM shared libraries for signing packages.
 Summary: Support for signing RPM packages using GnuPG
 Requires: gnupg2
 Requires(meta): rpm-sign-libs%{_isa} >= %{version}-%{release}
-Conflicts: rpm-sign-sequoia
 
 %description sign-gnupg
 This package provides configuration for signing RPM packages using GnuPG.
-
-%package sign-sequoia
-Summary: Support for signing RPM packages using Sequoia
-Requires: sequoia-sq
-Requires(meta): rpm-sign-libs%{_isa} >= %{version}-%{release}
-Conflicts: rpm-sign-gnupg
-
-%description sign-sequoia
-This package provides configuration for signing RPM packages using Sequoia.
 
 %package devel
 Summary:  Development files for manipulating RPM packages
@@ -451,8 +440,8 @@ rm -rf $RPM_BUILD_ROOT/var/tmp
 # workaround for https://github.com/rpm-software-management/rpm/issues/2811
 rm $RPM_BUILD_ROOT/%{_defaultdocdir}/rpm/README.md
 
-# Signing macros for Sequoia and GnuPG
-install -m 644 %{SOURCE30} %{SOURCE31} $RPM_BUILD_ROOT/%{rpmhome}/macros.d
+# Signing macros for GnuPG
+install -m 644 %{SOURCE31} $RPM_BUILD_ROOT/%{rpmhome}/macros.d
 
 %pre
 # Symlink all rpmdb files to the new location if we're still using /var/lib/rpm
@@ -591,9 +580,6 @@ fi
 %{_libdir}/librpmsign.so.%{sover}
 %{_libdir}/librpmsign.so.%{sover}.*
 
-%files sign-sequoia
-%{rpmhome}/macros.d/macros.rpmsign-sequoia
-
 %files sign-gnupg
 %{rpmhome}/macros.d/macros.rpmsign-gnupg
 
@@ -653,6 +639,9 @@ fi
 %doc %{_defaultdocdir}/rpm/API/
 
 %changelog
+* Fri Oct 25 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-6
+- Revert Sequoia signing support for now, breaks CI
+
 * Fri Oct 25 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-5
 - Fix Conflicts in new rpm-sign backends
 
