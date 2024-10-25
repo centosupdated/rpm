@@ -27,7 +27,7 @@
 
 %global rpmver 4.19.1.1
 #global snapver rc1
-%global baserelease 4
+%global baserelease 5
 %global sover 10
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -193,7 +193,7 @@ This package contains the RPM shared libraries for signing packages.
 Summary: Support for signing RPM packages using GnuPG
 Requires: gnupg2
 Requires(meta): rpm-sign-libs%{_isa} >= %{version}-%{release}
-Conflicts: sign-sequoia
+Conflicts: rpm-sign-sequoia
 
 %description sign-gnupg
 This package provides configuration for signing RPM packages using GnuPG.
@@ -202,7 +202,7 @@ This package provides configuration for signing RPM packages using GnuPG.
 Summary: Support for signing RPM packages using Sequoia
 Requires: sequoia-sq
 Requires(meta): rpm-sign-libs%{_isa} >= %{version}-%{release}
-Conflicts: sign-gnupg
+Conflicts: rpm-sign-gnupg
 
 %description sign-sequoia
 This package provides configuration for signing RPM packages using Sequoia.
@@ -653,6 +653,9 @@ fi
 %doc %{_defaultdocdir}/rpm/API/
 
 %changelog
+* Fri Oct 25 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-5
+- Fix Conflicts in new rpm-sign backends
+
 * Mon Oct 14 2024 Panu Matilainen <pmatilai@redhat.com> - 4.19.1.1-4
 - Remove hardcoded GPG references from signing error messages
 - Support switching between GnuPG and Sequoia for package signing (RHEL-56363)
