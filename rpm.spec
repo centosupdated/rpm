@@ -27,7 +27,7 @@
 
 %global rpmver 4.19.1.1
 #global snapver rc1
-%global baserelease 6
+%global baserelease 7
 %global sover 10
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -639,6 +639,10 @@ fi
 %doc %{_defaultdocdir}/rpm/API/
 
 %changelog
+* Tue Oct 29 2024 Troy Dawson <tdawson@redhat.com> - 4.19.1.1-7
+- Bump release for October 2024 mass rebuild:
+  Resolves: RHEL-64018
+
 * Fri Oct 25 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-6
 - Revert Sequoia signing support for now, breaks CI
 
