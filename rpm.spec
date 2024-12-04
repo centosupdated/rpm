@@ -631,6 +631,7 @@ fi
 * Wed Dec 04 2024 Panu Matilainen <pmatilai@redhat.com> - 4.19.1.1-9
 - Revert the gnupg/sequoia sub-packages, too much headache
 - Ship sequoia-signing enablement macros as documentation instead
+- Generate binary signatures with Sequoia too
 
 * Tue Nov 12 2024 Michal Domonkos <mdomonko@redhat.com> - 4.19.1.1-8
 - Add Sequoia signing support back

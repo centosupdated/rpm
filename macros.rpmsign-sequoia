@@ -21,6 +21,6 @@
 %__gpg_sign_cmd %{__gpg} %{__gpg} sign \
 	%{?_gpg_sign_cmd_extra_args} \
         %{?_gpg_name:--signer-key %{_gpg_name}} \
-        --detached --output %{shescape:%{?__signature_filename}} \
+        --binary --detached --output %{shescape:%{?__signature_filename}} \
         %{?__plaintext_filename:-- %{shescape:%{__plaintext_filename}}}
 
