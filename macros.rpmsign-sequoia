@@ -3,6 +3,9 @@
 #	The signature to use and the location of configuration files for
 #	signing packages with Sequoia.
 #
+#	To enable signing with sequoia-sq, just copy this file to /etc/rpm:
+#	cp /usr/share/doc/rpm/macros.rpmsign-sequoia /etc/rpm/
+#
 # Unlike GnuPG, Sequoia doesn't support specifying the signer key by
 # email or name match, you need to supply the hex fingerprint (or keyid)
 #%_gpg_name
