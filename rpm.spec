@@ -32,7 +32,7 @@
 
 %global rpmver 4.16.1.3
 #global snapver rc1
-%global rel 34.3
+%global rel 34.4
 %global sover 9
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -150,6 +150,7 @@ Patch2000: rpm-4.16.1.3-backport-multithreaded-zstd.patch
 # Copy-on-Write
 Patch9901: 0001-RPM-with-Copy-on-Write.patch
 Patch9902: 0002-plugin-absolute-path.patch
+Patch9903: 0003-apath.patch
 Provides: rpm(pr1470)
 Provides: rpm(pr1470_1)
 
@@ -728,6 +729,9 @@ fi
 %doc doc/librpm/html/*
 
 %changelog
+* Thu Dec 5 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-34.4
+- Fix absolute path reflink plugin
+
 * Fri Nov 22 2024 Matteo Croce <teknoraver@meta.com> - 4.16.1.3-34.3
 - Squash all CoW patches
 - Fix a path issue with plugins
