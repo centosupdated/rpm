@@ -27,7 +27,7 @@
 
 %global rpmver 4.19.1.1
 #global snapver rc1
-%global baserelease 9
+%global baserelease 9.1
 %global sover 10
 
 %global srcver %{rpmver}%{?snapver:-%{snapver}}
@@ -148,6 +148,10 @@ rpm-4.18.90-weak-user-group.patch
 
 # These are not yet upstream
 rpm-4.7.1-geode-i686.patch
+
+# CoW
+0001-RPM-with-Copy-on-Write.patch
+0001-Measure-plugin.patch
 
 %description
 The RPM Package Manager (RPM) is a powerful command line driven
@@ -352,6 +356,20 @@ The plugin announces basic information about rpm transactions to the
 system DBUS - like packages installed or removed.  Other programs can
 subscribe to the signals to get notified when packages on the system
 change.
+
+%package plugin-reflink
+Summary: Rpm plugin for reflink functionality
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-reflink
+%{summary}.
+
+%package plugin-measure
+Summary: Rpm plugin for measure
+Requires: rpm-libs%{_isa} = %{version}-%{release}
+
+%description plugin-measure
+Adds measure support
 
 # with plugins
 %endif
@@ -563,6 +581,14 @@ fi
 %{_datadir}/dbus-1/system.d/org.rpm.conf
 %endif
 
+%files plugin-reflink
+%{rpmhome}/rpm2extents
+%{rpmhome}/rpm2extents_dump
+%{_libdir}/rpm-plugins/reflink.so
+
+%files plugin-measure
+%{_libdir}/rpm-plugins/measure.so
+
 %files build-libs
 %{_libdir}/librpmbuild.so.%{sover}
 %{_libdir}/librpmbuild.so.%{sover}.*
@@ -628,6 +654,9 @@ fi
 %doc %{_defaultdocdir}/rpm/API/
 
 %changelog
+* Thu Dec 05 2024 Matteo Croce <teknoraver@meta.com> - 4.19.1.1-9.1
+- Port CoW and measure plugins to 4.19
+
 * Wed Dec 04 2024 Panu Matilainen <pmatilai@redhat.com> - 4.19.1.1-9
 - Revert the gnupg/sequoia sub-packages, too much headache
 - Ship sequoia-signing enablement macros as documentation instead
